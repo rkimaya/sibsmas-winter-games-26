@@ -1,150 +1,66 @@
-/* Eye-level village street — gates foreground, lane receding to the tree. */
+/* Cozy toy village. The scene itself is a single SVG; see components/village. */
 
 .vil-root {
-  position: relative;
-  width: 100%;
-  height: 100dvh;
-  overflow: hidden;
-  background: #141f30;
-  font-family: var(--font-body, Outfit, system-ui, sans-serif);
+  position: relative; width: 100%; height: 100dvh; overflow: hidden;
+  background: #3b3778; font-family: var(--font-body);
 }
-.vil-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.vil-scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; user-select: none; }
 
-.vil-stars, .vil-snow { position: absolute; inset: 0; pointer-events: none; }
-.vil-stars { z-index: 1; }
-.vil-snow { z-index: 60; }
-.vil-star {
-  position: absolute; border-radius: 50%; background: #fff7e0;
-  animation: vil-twinkle 3s ease-in-out infinite alternate;
-}
-@keyframes vil-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
-.vil-flake {
-  position: absolute; top: -2vh; border-radius: 50%; background: #fff;
-  animation: vil-fall linear infinite;
-}
-@keyframes vil-fall {
-  to { transform: translate(var(--vil-drift, 0), 106vh); }
-}
-.vil-moon { position: absolute; top: 11%; left: 5%; width: 7vw; max-width: 110px; z-index: 1; }
-.vil-moon svg { width: 100%; display: block; }
-.vil-lamp-glow { animation: vil-glow 3.2s ease-in-out infinite alternate; }
-@keyframes vil-glow { from { opacity: 0.14; } to { opacity: 0.34; } }
-.vil-bulb { animation: vil-twinkle 1.8s ease-in-out infinite alternate; }
-
-/* compact title sign */
-.vil-head {
-  position: absolute; top: 2.2vh; left: 50%; transform: translateX(-50%);
-  z-index: 40; text-align: center; pointer-events: none;
-  background: linear-gradient(180deg, rgba(32,44,59,0.82), rgba(32,44,59,0.62));
-  border: 2px solid rgba(198,161,91,0.75); border-radius: 16px;
-  padding: 0.4rem 1.3rem 0.5rem;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-  backdrop-filter: blur(3px);
-}
+/* title */
+.vil-head { position: absolute; top: 1.8vh; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; white-space: nowrap; }
 .vil-title {
-  margin: 0; font-family: var(--font-display, Fraunces, Georgia, serif);
-  font-size: clamp(1.3rem, 2.7vw, 2.1rem); letter-spacing: 0.06em; color: #f7f5ef;
-  white-space: nowrap;
+  font-weight: 900; font-size: clamp(1.4rem, min(3.6vw, 6.4vh), 4.6rem); line-height: 1; letter-spacing: 0.01em;
+  color: #fff9ec; -webkit-text-stroke: 0.2em #2b2358; paint-order: stroke fill; filter: drop-shadow(0 0.09em 0 #2b2358);
 }
-.vil-title-accent { color: #f2c14e; }
+.vil-title span { color: #ffd257; }
 .vil-hint {
-  margin: 0.1rem 0 0; color: #e9dfc9; font-size: clamp(0.75rem, 1.2vw, 0.95rem);
-  letter-spacing: 0.14em; text-transform: uppercase;
+  display: inline-block; margin-top: 0.55em; padding: 0.22em 1em 0.28em; border-radius: 999px;
+  background: #2b2358; color: #ffe9c9; font-weight: 600; font-size: clamp(0.72rem, min(1.15vw, 2vh), 1.4rem);
 }
 
-.vil-tree {
-  position: absolute; left: 50%; bottom: 37%; transform: translateX(-50%);
-  width: 17vw; min-width: 160px; z-index: 5; pointer-events: none;
-}
-.vil-tree svg { width: 100%; display: block; }
+/* lettering inside the scene */
+.vil-scene text { font-family: var(--font-display); font-weight: 900; }
+.vil-sign-name { font-size: 24px; fill: #fff9ec; }
+.vil-scene .vil-sign-sub { font-family: var(--font-body); font-weight: 700; font-size: 16.5px; fill: #ffe08a; }
+.vil-scene .vil-name { font-family: var(--font-body); font-weight: 800; font-size: 17px; fill: #33284d; }
 
-.vil-lamp { position: absolute; z-index: 16; pointer-events: none; aspect-ratio: 60 / 240; }
-.vil-lamp svg { width: 100%; height: 100%; display: block; }
+/* clickable places */
+.vil-spot { cursor: pointer; outline: none; }
+.vil-hop { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.28s cubic-bezier(0.3, 1.9, 0.5, 1); }
+.vil-spot:hover .vil-hop, .vil-spot:focus-visible .vil-hop { transform: scale(1.06, 1.08); }
+.vil-spot:active .vil-hop { transform: scale(1.05, 0.95); }
+.vil-sign-board { stroke: transparent; stroke-width: 5; transition: stroke 0.15s; }
+.vil-spot:hover .vil-sign-board, .vil-spot:focus-visible .vil-sign-board { stroke: #ffd257; }
 
-/* shops */
-.vil-building {
-  position: absolute; padding: 0; border: 0; background: none; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center;
-  transition: transform 0.25s ease, filter 0.25s ease;
-}
-.vil-building:hover, .vil-building:focus-visible {
-  transform: translateY(-8px) scale(1.03);
-  filter: drop-shadow(0 14px 22px rgba(242,193,78,0.35)) brightness(1.07);
-  outline: none;
-}
-.vil-building-art { display: block; width: 100%; pointer-events: none; }
-.vil-shop-svg { width: 100%; display: block; }
-.vil-sign {
-  margin-top: -7%;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--vil-accent) 88%, #000), var(--vil-accent));
-  border: 2px solid rgba(233,223,201,0.85); border-radius: 12px;
-  padding: 0.35rem 0.7rem 0.42rem; text-align: center; max-width: 92%;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.45);
-}
-.vil-sign-name {
-  display: block; font-family: var(--font-display, Fraunces, Georgia, serif);
-  font-weight: 700; color: #f7f5ef; line-height: 1.12;
-  font-size: clamp(0.72rem, 1.25vw, 1.15rem);
-}
-.vil-sign-tag {
-  display: block; color: #e9dfc9; margin-top: 0.15rem; max-height: 0; opacity: 0; overflow: hidden;
-  font-size: clamp(0.55rem, 0.82vw, 0.78rem); letter-spacing: 0.05em; text-transform: uppercase;
-  transition: max-height 0.3s ease, opacity 0.3s ease;
-}
-.vil-building:hover .vil-sign-tag, .vil-building:focus-visible .vil-sign-tag { max-height: 2.2em; opacity: 0.95; }
-
-/* family strolling the lane */
-.vil-cast {
-  position: absolute; left: 50%; bottom: 0.8vh; transform: translateX(-50%);
-  z-index: 45; display: flex; align-items: flex-end; gap: clamp(0.5rem, 1.8vw, 1.6rem);
-  pointer-events: none;
-}
-.vil-cast-member {
-  margin: 0; display: flex; flex-direction: column; align-items: center;
-  gap: 0.1rem; animation: vil-cast-bob 2.8s ease-in-out infinite;
-}
-.vil-cast-member figcaption {
-  font-family: var(--font-display, Fraunces, Georgia, serif);
-  font-size: clamp(0.62rem, 1vw, 0.9rem); color: #202c3b; font-weight: 700;
-  background: rgba(247,245,239,0.82); border-radius: 999px; padding: 0.05rem 0.55rem;
-}
-@keyframes vil-cast-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-/* Hall of Fame signpost, right foreground */
-.vil-hof {
-  position: absolute; right: 8%; bottom: 13%; z-index: 34;
-  background: none; border: 0; cursor: pointer; padding: 0;
-  display: flex; flex-direction: column; align-items: center;
-  transition: transform 0.25s ease;
-}
-.vil-hof:hover, .vil-hof:focus-visible { transform: translateY(-4px) rotate(-1deg); outline: none; }
-.vil-hof-plaque {
-  display: flex; align-items: center; gap: 0.55rem;
-  background: linear-gradient(180deg, #e3c078, #c6a15b);
-  border: 2px solid #8a6a2f; border-radius: 12px; padding: 0.45rem 0.9rem;
-  box-shadow: 0 10px 24px rgba(0,0,0,0.45); color: #2a2118;
-}
-.vil-hof-text { display: flex; flex-direction: column; text-align: left; }
-.vil-hof-name { font-family: var(--font-display, Fraunces, Georgia, serif); font-weight: 800; font-size: clamp(0.85rem, 1.4vw, 1.2rem); line-height: 1.1; }
-.vil-hof-sub { font-size: clamp(0.6rem, 0.9vw, 0.8rem); letter-spacing: 0.08em; text-transform: uppercase; }
-.vil-hof-post { width: 12px; height: 44px; background: linear-gradient(90deg, #7a4e2c, #5c3a21); border-radius: 0 0 5px 5px; }
-
-/* entrance gates framing the foreground */
-.vil-gate {
-  position: absolute; bottom: 0; height: 54vh; opacity: 0.96; z-index: 50; pointer-events: none;
-  aspect-ratio: 150 / 460;
-}
-.vil-gate--l { left: -0.6%; }
-.vil-gate--r { right: -0.6%; transform: scaleX(-1); }
-.vil-gate svg { width: 100%; height: 100%; display: block; }
-
-@media (prefers-reduced-motion: reduce) {
-  .vil-cast-member, .vil-star, .vil-flake, .vil-bulb, .vil-lamp-glow { animation: none; }
-  .vil-building, .vil-hof { transition: none; }
-}
-
+/* life */
+.vil-bulb { animation: vil-twinkle 1.7s ease-in-out infinite alternate; }
+@keyframes vil-twinkle { from { opacity: 0.5; } to { opacity: 1; } }
+.vil-glow { animation: vil-glow 3s ease-in-out infinite alternate; }
+@keyframes vil-glow { from { opacity: 0.6; } to { opacity: 1; } }
+.vil-bob { animation: vil-bob 1.9s ease-in-out infinite; }
+@keyframes vil-bob { 50% { transform: translateY(-5px); } }
 .vil-smoke { animation: vil-smoke 4.5s ease-in-out infinite alternate; }
-@keyframes vil-smoke { from { transform: translate(0, 2px); opacity: 0.75; } to { transform: translate(7px, -5px); opacity: 1; } }
+@keyframes vil-smoke { to { transform: translate(8px, -8px); opacity: 0.7; } }
+.vil-bee { animation: vil-bee 3.4s ease-in-out infinite; }
+@keyframes vil-bee { 25% { transform: translate(14px, -10px) rotate(6deg); } 50% { transform: translate(24px, 3px); } 75% { transform: translate(8px, 9px) rotate(-6deg); } }
+.vil-note { animation: vil-note 3.6s ease-in-out infinite; }
+@keyframes vil-note { 0% { transform: translateY(14px); opacity: 0; } 30%, 65% { opacity: 1; } 100% { transform: translateY(-30px) rotate(10deg); opacity: 0; } }
+.vil-beat, .vil-flame, .vil-kick, .vil-owl, .vil-blink { transform-box: fill-box; }
+.vil-beat { transform-origin: center; animation: vil-beat 0.8s ease-in-out infinite; }
+@keyframes vil-beat { 30% { transform: scale(1.18); } }
+.vil-neon { animation: vil-glow 1.1s ease-in-out infinite alternate; }
+.vil-flame { transform-origin: 50% 100%; animation: vil-flame 0.9s ease-in-out infinite alternate; }
+@keyframes vil-flame { from { transform: scale(1.05, 0.92); } to { transform: scale(0.94, 1.1); } }
+.vil-kick { transform-origin: 50% 100%; animation: vil-kick 2.6s ease-in-out infinite; }
+@keyframes vil-kick { 0%, 55%, 100% { transform: rotate(0); } 62%, 78% { transform: rotate(-6deg); } 70%, 86% { transform: rotate(6deg); } }
+.vil-blink { transform-origin: center; animation: vil-blink 5s linear infinite; }
+@keyframes vil-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+
+.vil-snow { position: absolute; inset: 0; pointer-events: none; }
+.vil-flake { position: absolute; top: -2vh; border-radius: 50%; background: #fff; animation: vil-fall linear infinite; }
+@keyframes vil-fall { to { transform: translate(var(--vil-drift, 0), 106vh); } }
+
+/* calm mode, from the system or the in-app setting */
+.reduced-motion .vil-root * { animation: none !important; transition: none !important; }
+.reduced-motion .vil-snow, .reduced-motion .vil-note { opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) { .vil-root * { animation: none !important; transition: none !important; } }

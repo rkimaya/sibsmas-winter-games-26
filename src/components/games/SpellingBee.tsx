@@ -151,7 +151,7 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
   return (
     <div className="ga-screen ga-spell-bg">
       <header className="game-head">
-        <div className="eyebrow">The Cozy Lodge</div>
+        <div className="eyebrow">Sibsmas Spelling Bee</div>
         <h2>Spelling Bee</h2>
       </header>
 
@@ -172,7 +172,7 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
         {phase === 'setup' && (
           <section className="panel ga-setup ga-rise">
             <div className="eyebrow" style={{ color: 'var(--pine)' }}>Host Setup</div>
-            <h3>Take your places by the chalkboard</h3>
+            <h3>Take your places in the hive</h3>
             <p>
               Players take turns spelling aloud. Each round both players get a word of the
               same difficulty, so it stays fair. The word stays on the host card only —

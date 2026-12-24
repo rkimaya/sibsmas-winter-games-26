@@ -4,8 +4,8 @@ import '../styles/matchup.css';
 
 /**
  * Avatar — a player's face everywhere in the show.
- * If player.avatar is set, that caricature image is shown in a round gold
- * frame. Otherwise a charming illustrated SVG character is drawn from the
+ * If player.avatar is set, that caricature image is shown, cropped to the
+ * face, in a round gold frame. Otherwise a charming illustrated SVG character is drawn from the
  * player's color / skin / hair / accessory, with a hairstyle and sweater
  * pattern derived deterministically from their id so their identity stays
  * consistent across every screen.
@@ -17,30 +17,20 @@ function hashOf(s: string): number {
   return h;
 }
 
-export default function Avatar({ player, size = 96 }: { player: Player; size?: number }) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const frameId = `av-frame-${uid}`;
-  const bodyId = `av-body-${uid}`;
-  const bgId = `av-bg-${uid}`;
+/** 0 sweep · 1 bun · 2 curls · 3 long sides */
+const hairStyleOf = (player: Player) => hashOf(player.id + player.name) % 4;
 
-  if (player.avatar) {
-    return (
-      <div
-        className="av-root av-root--img"
-        style={{ width: size * 0.78, height: size * 1.55, ['--pc' as string]: player.color }}
-        role="img"
-        aria-label={player.name}
-      >
-        <img className="av-img" src={player.avatar} alt={player.name} draggable={false} />
-      </div>
-    );
-  }
+/** Hair bun; drawn before the body because it sits behind the head. */
+export function AvatarBun({ player }: { player: Player }) {
+  if (hairStyleOf(player) !== 1) return null;
+  return <circle cx="60" cy="25" r="10.5" fill={player.hair} />;
+}
 
-  const h = hashOf(player.id + player.name);
-  const hairStyle = h % 4; // 0 sweep · 1 bun · 2 curls · 3 long sides
-  const pattern = Math.floor(h / 4) % 4; // sweater pattern
-  const freckles = Math.floor(h / 16) % 2 === 0;
-  const { color, skin, hair, accessory } = player;
+/** Neck, face, hair and accessory in the avatar's 120x120 space (SVG only). */
+export function AvatarHead({ player }: { player: Player }) {
+  const { skin, hair, accessory } = player;
+  const hairStyle = hairStyleOf(player);
+  const freckles = Math.floor(hashOf(player.id + player.name) / 16) % 2 === 0;
 
   const hairCap = (
     <path
@@ -50,86 +40,7 @@ export default function Avatar({ player, size = 96 }: { player: Player; size?: n
   );
 
   return (
-    <div
-      className="av-root"
-      style={{ width: size, height: size, ['--pc' as string]: color }}
-      role="img"
-      aria-label={player.name}
-    >
-      <svg className="av-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-        <defs>
-          <clipPath id={frameId}>
-            <circle cx="60" cy="60" r="57" />
-          </clipPath>
-          <clipPath id={bodyId}>
-            <path d="M20 120 C22 95 37 85 60 85 C83 85 98 95 100 120 Z" />
-          </clipPath>
-          <radialGradient id={bgId} cx="50%" cy="34%" r="80%">
-            <stop offset="0%" stopColor="#F3EAD2" />
-            <stop offset="55%" stopColor="#CFDFE2" />
-            <stop offset="100%" stopColor="#9FBCC4" />
-          </radialGradient>
-        </defs>
-
-        <g clipPath={`url(#${frameId})`}>
-          {/* winter backdrop */}
-          <circle cx="60" cy="60" r="57" fill={`url(#${bgId})`} />
-          <circle cx="60" cy="60" r="57" fill={color} opacity="0.14" />
-          <g fill="#244735" opacity="0.35">
-            <path d="M8 96 L18 66 L28 96 Z" />
-            <path d="M92 96 L102 64 L112 96 Z" />
-          </g>
-          <ellipse cx="60" cy="122" rx="66" ry="26" fill="#F7F5EF" />
-          <g fill="#FFFFFF" opacity="0.9">
-            <circle cx="24" cy="30" r="1.8" />
-            <circle cx="96" cy="24" r="1.5" />
-            <circle cx="104" cy="46" r="1.8" />
-            <circle cx="16" cy="52" r="1.4" />
-            <circle cx="84" cy="14" r="1.3" />
-          </g>
-
-          {/* bun sits behind the head */}
-          {hairStyle === 1 && <circle cx="60" cy="25" r="10.5" fill={hair} />}
-
-          {/* outfit */}
-          <path d="M20 120 C22 95 37 85 60 85 C83 85 98 95 100 120 Z" fill={color} />
-          <g clipPath={`url(#${bodyId})`}>
-            {pattern === 0 && (
-              <g>
-                <rect x="16" y="102" width="88" height="5" fill="#C6A15B" opacity="0.85" />
-                <rect x="16" y="111" width="88" height="3.5" fill="#E9DFC9" opacity="0.8" />
-              </g>
-            )}
-            {pattern === 1 && (
-              <g fill="#E9DFC9" opacity="0.55">
-                <path d="M38 104 l7 8 l-7 8 l-7 -8 Z" />
-                <path d="M60 104 l7 8 l-7 8 l-7 -8 Z" />
-                <path d="M82 104 l7 8 l-7 8 l-7 -8 Z" />
-              </g>
-            )}
-            {pattern === 2 && (
-              <g fill="#F7F5EF" opacity="0.75">
-                <circle cx="36" cy="104" r="2.6" />
-                <circle cx="52" cy="112" r="2.6" />
-                <circle cx="68" cy="104" r="2.6" />
-                <circle cx="84" cy="112" r="2.6" />
-                <circle cx="60" cy="98" r="2.2" />
-              </g>
-            )}
-            {pattern === 3 && (
-              <g>
-                <rect x="58.4" y="88" width="3.2" height="34" fill="#2A2118" opacity="0.25" />
-                <circle cx="60" cy="100" r="2.1" fill="#C6A15B" />
-                <circle cx="60" cy="109" r="2.1" fill="#C6A15B" />
-                <circle cx="60" cy="118" r="2.1" fill="#C6A15B" />
-              </g>
-            )}
-            {/* soft shading at the shoulders */}
-            <ellipse cx="60" cy="126" rx="46" ry="18" fill="#000000" opacity="0.12" />
-          </g>
-          {/* sweater collar */}
-          <path d="M47 86.5 L60 97 L73 86.5 L68.5 83.5 L60 90.5 L51.5 83.5 Z" fill="#E9DFC9" />
-
+    <g>
           {/* neck + ears + head */}
           <rect x="52" y="72" width="16" height="17" rx="6" fill={skin} />
           <rect x="52" y="72" width="16" height="9" rx="4.5" fill="#000000" opacity="0.1" />
@@ -281,6 +192,114 @@ export default function Avatar({ player, size = 96 }: { player: Player; size?: n
               strokeWidth="0.8"
             />
           )}
+    </g>
+  );
+}
+
+export default function Avatar({ player, size = 96 }: { player: Player; size?: number }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const frameId = `av-frame-${uid}`;
+  const bodyId = `av-body-${uid}`;
+  const bgId = `av-bg-${uid}`;
+
+  if (player.avatar) {
+    return (
+      <div
+        className="av-root av-root--img"
+        style={{ width: size, height: size, ['--pc' as string]: player.color }}
+        role="img"
+        aria-label={player.name}
+      >
+        <img className="av-img" src={player.avatar} alt={player.name} draggable={false} />
+      </div>
+    );
+  }
+
+  const h = hashOf(player.id + player.name);
+  const pattern = Math.floor(h / 4) % 4; // sweater pattern
+  const { color } = player;
+
+  return (
+    <div
+      className="av-root"
+      style={{ width: size, height: size, ['--pc' as string]: color }}
+      role="img"
+      aria-label={player.name}
+    >
+      <svg className="av-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id={frameId}>
+            <circle cx="60" cy="60" r="57" />
+          </clipPath>
+          <clipPath id={bodyId}>
+            <path d="M20 120 C22 95 37 85 60 85 C83 85 98 95 100 120 Z" />
+          </clipPath>
+          <radialGradient id={bgId} cx="50%" cy="34%" r="80%">
+            <stop offset="0%" stopColor="#F3EAD2" />
+            <stop offset="55%" stopColor="#CFDFE2" />
+            <stop offset="100%" stopColor="#9FBCC4" />
+          </radialGradient>
+        </defs>
+
+        <g clipPath={`url(#${frameId})`}>
+          {/* winter backdrop */}
+          <circle cx="60" cy="60" r="57" fill={`url(#${bgId})`} />
+          <circle cx="60" cy="60" r="57" fill={color} opacity="0.14" />
+          <g fill="#244735" opacity="0.35">
+            <path d="M8 96 L18 66 L28 96 Z" />
+            <path d="M92 96 L102 64 L112 96 Z" />
+          </g>
+          <ellipse cx="60" cy="122" rx="66" ry="26" fill="#F7F5EF" />
+          <g fill="#FFFFFF" opacity="0.9">
+            <circle cx="24" cy="30" r="1.8" />
+            <circle cx="96" cy="24" r="1.5" />
+            <circle cx="104" cy="46" r="1.8" />
+            <circle cx="16" cy="52" r="1.4" />
+            <circle cx="84" cy="14" r="1.3" />
+          </g>
+
+          <AvatarBun player={player} />
+
+          {/* outfit */}
+          <path d="M20 120 C22 95 37 85 60 85 C83 85 98 95 100 120 Z" fill={color} />
+          <g clipPath={`url(#${bodyId})`}>
+            {pattern === 0 && (
+              <g>
+                <rect x="16" y="102" width="88" height="5" fill="#C6A15B" opacity="0.85" />
+                <rect x="16" y="111" width="88" height="3.5" fill="#E9DFC9" opacity="0.8" />
+              </g>
+            )}
+            {pattern === 1 && (
+              <g fill="#E9DFC9" opacity="0.55">
+                <path d="M38 104 l7 8 l-7 8 l-7 -8 Z" />
+                <path d="M60 104 l7 8 l-7 8 l-7 -8 Z" />
+                <path d="M82 104 l7 8 l-7 8 l-7 -8 Z" />
+              </g>
+            )}
+            {pattern === 2 && (
+              <g fill="#F7F5EF" opacity="0.75">
+                <circle cx="36" cy="104" r="2.6" />
+                <circle cx="52" cy="112" r="2.6" />
+                <circle cx="68" cy="104" r="2.6" />
+                <circle cx="84" cy="112" r="2.6" />
+                <circle cx="60" cy="98" r="2.2" />
+              </g>
+            )}
+            {pattern === 3 && (
+              <g>
+                <rect x="58.4" y="88" width="3.2" height="34" fill="#2A2118" opacity="0.25" />
+                <circle cx="60" cy="100" r="2.1" fill="#C6A15B" />
+                <circle cx="60" cy="109" r="2.1" fill="#C6A15B" />
+                <circle cx="60" cy="118" r="2.1" fill="#C6A15B" />
+              </g>
+            )}
+            {/* soft shading at the shoulders */}
+            <ellipse cx="60" cy="126" rx="46" ry="18" fill="#000000" opacity="0.12" />
+          </g>
+          {/* sweater collar */}
+          <path d="M47 86.5 L60 97 L73 86.5 L68.5 83.5 L60 90.5 L51.5 83.5 Z" fill="#E9DFC9" />
+
+          <AvatarHead player={player} />
         </g>
 
         {/* gold frame */}

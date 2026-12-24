@@ -8,7 +8,9 @@ import { setMuted, playFanfare, playChime } from './lib/sound';
 import Village from './components/Village';
 import MatchupSelect from './components/MatchupSelect';
 import SnowGlobe from './components/SnowGlobe';
-import Avatar from './components/Avatar';
+import Room from './components/village/Room';
+import { ShopPortrait } from './components/village/Shops';
+import { FullBody } from './components/village/Villager';
 import HallOfFame from './components/HallOfFame';
 import LogoShowdown from './components/games/LogoShowdown';
 import SpellingBee from './components/games/SpellingBee';
@@ -49,7 +51,7 @@ export default function App() {
   const confetti = useMemo(
     () => Array.from({ length: 90 }, (_, i) => ({
       left: (i * 37) % 100, delay: (i % 18) * 0.14, dur: 2.6 + (i % 7) * 0.35,
-      color: ['#C6A15B', '#722D39', '#244735', '#B9CED4', '#E9DFC9'][i % 5],
+      color: ['#FFC94A', '#FF6B63', '#3FC5A3', '#8DC9F5', '#B79BFF'][i % 5],
       rot: (i * 53) % 360, round: i % 3 === 0,
     })), [screen === 'winner']);
 
@@ -80,6 +82,7 @@ export default function App() {
 
   return (
     <div className={`app ${settings.reducedMotion ? 'reduced-motion' : ''}`}>
+      {screen !== 'village' && <Room key={screen === 'hall' ? 'hall' : gameId} id={screen === 'hall' ? 'hall' : gameId} />}
       <div className="toolbar">
         {screen !== 'village' && (
           <button className="tool-btn" onClick={() => goVillage(screen === 'game' || (screen === 'winner' && !recorded))}>
@@ -129,14 +132,14 @@ export default function App() {
 
       {screen === 'intro' && (
         <div className="screen intro" style={{ ['--accent' as string]: game.accent }}>
-          <div className="intro-arches" aria-hidden />
-          <div className="intro-card">
+          <div className="intro-card panel">
+            <ShopPortrait id={gameId} />
             <div className="eyebrow">{game.building}</div>
             <h1>{game.title}</h1>
             <p className="intro-tagline">{game.tagline}</p>
             <p className="intro-desc">{game.description}</p>
             <div className="host-row">
-              <button className="btn btn-ghost" onClick={() => goVillage()}><ArrowLeft size={18} /> Village</button>
+              <button className="btn btn-ghost dark" onClick={() => goVillage()}><ArrowLeft size={18} /> Village</button>
               <button className="btn btn-gold btn-big" onClick={() => setScreen('select')}>
                 <Play size={22} /> Start Challenge
               </button>
@@ -178,15 +181,15 @@ export default function App() {
             <>
               <h1 className="winner-title">It's a Tie!</h1>
               <div className="winner-pair">
-                <div><Avatar player={challenger} size={150} /><div className="winner-name">{challenger.name}</div></div>
+                <div><FullBody player={challenger} /><div className="winner-name">{challenger.name}</div></div>
                 <div className="winner-vs">VS</div>
-                <div><Avatar player={defender} size={150} /><div className="winner-name">{defender.name}</div></div>
+                <div><FullBody player={defender} /><div className="winner-name">{defender.name}</div></div>
               </div>
             </>
           ) : (
             <>
               <h1 className="winner-title">{winner.name} Wins!</h1>
-              <div className="winner-spotlight"><Avatar player={winner} size={210} /></div>
+              <div className="winner-spotlight"><FullBody player={winner} wave /></div>
             </>
           )}
           <div className="winner-score">

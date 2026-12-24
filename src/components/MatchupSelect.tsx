@@ -4,6 +4,7 @@ import type { GameId, Player } from '../types';
 import { PLAYERS } from '../config/players';
 import { gameById } from '../config/games';
 import Avatar from './Avatar';
+import { FullBody } from './village/Villager';
 import '../styles/matchup.css';
 
 type Slot = 'challenger' | 'defender';
@@ -89,7 +90,7 @@ export default function MatchupSelect({
       </span>
       {player ? (
         <>
-          <Avatar player={player} size={124} />
+          <FullBody player={player} wave={slot === 'challenger'} />
           <span className="mu-slot-name">{player.name}</span>
         </>
       ) : (
