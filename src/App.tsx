@@ -86,7 +86,7 @@ export default function App() {
             <Home size={16} /> Village
           </button>
         )}
-        {screen !== 'hall' && (
+        {screen !== 'hall' && screen !== 'village' && (
           <button className="tool-btn" onClick={() => setScreen('hall')}><Trophy size={16} /> Hall of Fame</button>
         )}
         <button className="tool-btn" aria-label={settings.muted ? 'Unmute' : 'Mute'}

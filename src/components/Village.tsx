@@ -20,12 +20,12 @@ function mulberry32(seed: number) {
 }
 
 const PLACEMENT: Record<GameId, { left: string; bottom: string; w: string; z: number; side: 'l' | 'r' }> = {
-  logo:     { left: '1.5%',  bottom: '7%',  w: '20.5vw', z: 14, side: 'l' },
-  spelling: { left: '16.5%', bottom: '30%', w: '15.5vw', z: 12, side: 'l' },
-  price:    { left: '27.5%', bottom: '46%', w: '11.5vw', z: 10, side: 'l' },
-  sing:     { left: '60.5%', bottom: '46%', w: '11.5vw', z: 10, side: 'r' },
-  survey:   { left: '67.5%', bottom: '30%', w: '15.5vw', z: 12, side: 'r' },
-  trivia:   { left: '77.5%', bottom: '7%',  w: '20.5vw', z: 14, side: 'r' },
+  logo:     { left: '2%',    bottom: '1%',  w: '19vw', z: 14, side: 'l' },
+  spelling: { left: '15.5%', bottom: '24%', w: '15vw', z: 12, side: 'l' },
+  price:    { left: '26.5%', bottom: '40%', w: '11.5vw', z: 10, side: 'l' },
+  sing:     { left: '61.5%', bottom: '40%', w: '11.5vw', z: 10, side: 'r' },
+  survey:   { left: '68.5%', bottom: '24%', w: '15vw', z: 12, side: 'r' },
+  trivia:   { left: '78%',   bottom: '1%',  w: '19vw', z: 14, side: 'r' },
 };
 
 const ROOFS: Record<GameId, string> = {
@@ -33,8 +33,8 @@ const ROOFS: Record<GameId, string> = {
   sing: '#3E2A4A', survey: '#17301F', trivia: '#26384A',
 };
 const WALLS: Record<GameId, string> = {
-  logo: '#8E3B49', spelling: '#A9763F', price: '#E3C9A8',
-  sing: '#8A5E96', survey: '#35604A', trivia: '#5B7E9E',
+  logo: '#A63A4C', spelling: '#B97F3E', price: '#EBC9A0',
+  sing: '#8E5AA8', survey: '#2F6B4C', trivia: '#4E7FA8',
 };
 const SIGNS: Record<GameId, string> = {
   logo: '★', spelling: 'A', price: '$?', sing: '♪', survey: '?!', trivia: '?',
@@ -69,6 +69,7 @@ function Shop({ game }: { game: GameMeta }) {
       <path d="M18 124 Q60 136 92 126 Q123 140 154 126 Q190 138 228 124 L228 112 Q190 124 154 112 Q123 124 92 112 Q56 122 18 112 Z" fill="#FFFFFF" opacity="0.95" />
       <rect x="176" y="34" width="26" height="44" rx="4" fill="#7A4A3A" />
       <rect x="171" y="28" width="36" height="12" rx="5" fill="#F7F5EF" />
+      <g fill="#FFFFFF" className="vil-smoke"><circle cx="189" cy="16" r="8" opacity="0.55" /><circle cx="198" cy="2" r="11" opacity="0.4" /><circle cx="210" cy="-14" r="14" opacity="0.28" /></g>
       <circle cx="123" cy="104" r="27" fill="#E9DFC9" stroke="#C6A15B" strokeWidth="5" />
       <text x="123" y="114" textAnchor="middle" fontSize="26" fontWeight="700" fill={game.accent}
         fontFamily="Fraunces, Georgia, serif">{SIGNS[game.id]}</text>
@@ -165,28 +166,35 @@ function Backdrop() {
         </linearGradient>
       </defs>
       <rect width="1600" height="900" fill="url(#sky)" />
-      <path d="M0 470 Q300 360 620 440 Q900 370 1180 435 Q1420 380 1600 450 L1600 900 L0 900 Z" fill="#2C4258" />
+      <path d="M0 400 Q300 300 620 375 Q900 310 1180 370 Q1420 320 1600 385 L1600 900 L0 900 Z" fill="#2C4258" />
       {Array.from({ length: 34 }, (_, i) => {
         const rand = mulberry32(3100 + i);
         const x = rand() * 1600;
         if (x > 620 && x < 980) return null;
-        const y = 430 + rand() * 60;
+        const y = 365 + rand() * 55;
         const h = 60 + rand() * 90;
         return <path key={i} d={`M${x} ${y - h} L${x + h * 0.24} ${y} L${x - h * 0.24} ${y} Z`} fill="#1D3346" opacity="0.9" />;
       })}
-      <path d="M0 520 Q800 440 1600 520 L1600 900 L0 900 Z" fill="#E8EEF1" />
-      <path d="M0 600 Q800 510 1600 600 L1600 900 L0 900 Z" fill="#F4F1E8" />
-      <polygon points="560,900 1040,900 862,468 738,468" fill="url(#lane)" />
-      <polygon points="560,900 1040,900 862,468 738,468" fill="none" stroke="#C9BFA4" strokeWidth="3" opacity="0.6" />
-      {Array.from({ length: 9 }, (_, i) => {
-        const t = i / 8;
-        const y = 500 + t * t * 380;
-        const half = 62 + t * 175;
-        return <ellipse key={i} cx="800" cy={y} rx={half} ry={5 + t * 13} fill="none"
-          stroke="#B9CED4" strokeWidth={2 + t * 3} opacity="0.55" />;
+      <path d="M0 455 Q800 380 1600 455 L1600 900 L0 900 Z" fill="#E8EEF1" />
+      <path d="M0 535 Q800 450 1600 535 L1600 900 L0 900 Z" fill="#F4F1E8" />
+      <polygon points="615,900 985,900 852,405 748,405" fill="url(#lane)" />
+      <polygon points="615,900 985,900 852,405 748,405" fill="none" stroke="#C9BFA4" strokeWidth="3" opacity="0.6" />
+      {/* warm light pools + footprints down the lane */}
+      {Array.from({ length: 7 }, (_, i) => {
+        const t = i / 6;
+        const y = 455 + t * t * 420;
+        const spread = 70 + t * 150;
+        return (
+          <g key={i}>
+            <ellipse cx={800 - spread} cy={y} rx={34 + t * 60} ry={7 + t * 12} fill="#F2C14E" opacity={0.13 + t * 0.1} />
+            <ellipse cx={800 + spread} cy={y} rx={34 + t * 60} ry={7 + t * 12} fill="#F2C14E" opacity={0.13 + t * 0.1} />
+            <ellipse cx={786 - t * 26} cy={y + 16} rx={5 + t * 7} ry={3 + t * 4} fill="#B9CED4" opacity="0.6" transform={`rotate(-14 ${786 - t * 26} ${y + 16})`} />
+            <ellipse cx={816 + t * 26} cy={y + 34} rx={5 + t * 7} ry={3 + t * 4} fill="#B9CED4" opacity="0.6" transform={`rotate(14 ${816 + t * 26} ${y + 34})`} />
+          </g>
+        );
       })}
-      <path d="M560 900 L738 468 L706 468 L470 900 Z" fill="#FFFFFF" opacity="0.75" />
-      <path d="M1040 900 L862 468 L894 468 L1130 900 Z" fill="#FFFFFF" opacity="0.75" />
+      <path d="M615 900 L748 405 L714 405 L520 900 Z" fill="#FFFFFF" opacity="0.75" />
+      <path d="M985 900 L852 405 L886 405 L1080 900 Z" fill="#FFFFFF" opacity="0.75" />
     </svg>
   );
 }
@@ -268,17 +276,17 @@ export default function Village(props: {
 
       <div className="vil-tree" aria-hidden="true"><GreatTree /></div>
 
-      <Lamp x="31%" bottom="34%" h="17vh" delay="0.2s" />
-      <Lamp x="66.5%" bottom="34%" h="17vh" delay="0.7s" />
-      <Lamp x="23.5%" bottom="15%" h="23vh" delay="0.5s" />
-      <Lamp x="74%" bottom="15%" h="23vh" delay="1s" />
+      <Lamp x="32.5%" bottom="27%" h="16vh" delay="0.2s" />
+      <Lamp x="65.5%" bottom="27%" h="16vh" delay="0.7s" />
+      <Lamp x="24%" bottom="8%" h="22vh" delay="0.5s" />
+      <Lamp x="73.5%" bottom="8%" h="22vh" delay="1s" />
 
       <nav aria-label="Choose a game">
         {GAMES.map((game) => {
           const place = PLACEMENT[game.id];
           return (
             <button key={game.id} type="button" className="vil-building"
-              style={{ left: place.left, bottom: place.bottom, width: place.w, zIndex: place.z } as CSSProperties}
+              style={{ left: place.left, bottom: place.bottom, width: place.w, zIndex: place.z, filter: place.z === 10 ? 'saturate(0.72) brightness(1.08)' : place.z === 12 ? 'saturate(0.88) brightness(1.03)' : undefined } as CSSProperties}
               onClick={() => onSelect(game.id)}
               aria-label={`${game.building} — ${game.title}. ${game.tagline}`}>
               <span className="vil-building-art"><Shop game={game} /></span>
@@ -292,21 +300,12 @@ export default function Village(props: {
       </nav>
 
       <div className="vil-cast" aria-label="Tonight's competitors">
-        {PLAYERS.map((player, i) => {
-          const leftSide = i % 2 === 0;
-          const depth = Math.floor(i / 2);
-          return (
-            <figure key={player.id} className="vil-cast-member" style={{
-              left: leftSide ? `${30 - depth * 1.5}%` : `${63 + depth * 1.5}%`,
-              bottom: `${3 + depth * 9.5}%`,
-              zIndex: 30 - depth,
-              animationDelay: `${i * 0.35}s`,
-            }}>
-              <Avatar player={player} size={74 - depth * 11} />
-              <figcaption>{player.name}</figcaption>
-            </figure>
-          );
-        })}
+        {PLAYERS.map((player, i) => (
+          <figure key={player.id} className="vil-cast-member" style={{ animationDelay: `${i * 0.35}s` }}>
+            <Avatar player={player} size={68} />
+            <figcaption>{player.name}</figcaption>
+          </figure>
+        ))}
       </div>
 
       <button type="button" className="vil-hof" onClick={onHallOfFame} aria-label="Sibsmas Hall of Fame">
