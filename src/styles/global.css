@@ -1,0 +1,60 @@
+:root{
+  --oxblood:#722D39; --pine:#244735; --cream:#E9DFC9; --gold:#C6A15B;
+  --ice:#B9CED4; --snow:#F7F5EF; --navy:#202C3B; --navy2:#16202D;
+  --ink:#2A2118; --radius:18px;
+  --font-display:'Fraunces',Georgia,serif; --font-body:'Outfit',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%}
+body{font-family:var(--font-body);background:var(--navy2);color:var(--snow);overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+h1,h2,h3,.display{font-family:var(--font-display)}
+.app{min-height:100vh;position:relative}
+.screen{min-height:100vh;display:flex;flex-direction:column;position:relative;animation:screenIn .45s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.reduced-motion *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+
+/* shared controls */
+.btn{display:inline-flex;align-items:center;gap:.5rem;border:none;border-radius:999px;
+  padding:.85rem 1.7rem;font-size:1.05rem;font-weight:700;letter-spacing:.02em;
+  background:var(--cream);color:var(--ink);transition:transform .15s,box-shadow .15s,background .15s;
+  box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-gold{background:linear-gradient(180deg,#E3C078,var(--gold));color:#3A2A10}
+.btn-oxblood{background:linear-gradient(180deg,#8E3B49,var(--oxblood));color:var(--snow)}
+.btn-pine{background:linear-gradient(180deg,#2F5B44,var(--pine));color:var(--snow)}
+.btn-ghost{background:rgba(247,245,239,.12);color:var(--snow);box-shadow:none;border:1.5px solid rgba(247,245,239,.35)}
+.btn-ghost:hover{background:rgba(247,245,239,.22)}
+.btn-small{padding:.5rem 1.05rem;font-size:.92rem}
+.btn-big{padding:1.05rem 2.4rem;font-size:1.3rem}
+.panel{background:linear-gradient(180deg,rgba(233,223,201,.97),rgba(233,223,201,.92));
+  color:var(--ink);border-radius:var(--radius);box-shadow:0 18px 50px rgba(0,0,0,.45);
+  border:2px solid rgba(198,161,91,.55)}
+.eyebrow{letter-spacing:.32em;text-transform:uppercase;font-size:.78rem;font-weight:800;color:var(--gold)}
+.host-row{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;align-items:center}
+input[type=text],input[type=number],select{font-family:inherit;font-size:1.1rem;padding:.7rem 1rem;
+  border-radius:12px;border:2px solid rgba(36,71,53,.35);background:var(--snow);color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+
+/* shared score bar used by every game */
+.scorebar{display:flex;justify-content:space-between;align-items:stretch;gap:1rem;width:min(1100px,94vw);margin:0 auto}
+.score-card{flex:1;display:flex;align-items:center;gap:.9rem;padding:.65rem 1.1rem;border-radius:16px;
+  background:rgba(22,32,45,.72);border:2px solid rgba(233,223,201,.25);backdrop-filter:blur(4px)}
+.score-card.right{flex-direction:row-reverse;text-align:right}
+.score-card .who{font-weight:800;font-size:1.15rem;line-height:1.1}
+.score-card .role{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ice)}
+.score-card .pts{font-family:var(--font-display);font-size:2.4rem;font-weight:900;color:var(--gold);min-width:2.2ch;text-align:center}
+.score-card.leading{border-color:var(--gold);box-shadow:0 0 22px rgba(198,161,91,.35)}
+.game-head{text-align:center;padding:1.1rem 1rem .4rem}
+.game-head h2{font-size:clamp(2rem,4.5vw,3.4rem);font-weight:900;letter-spacing:.01em;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.game-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:1rem;width:100%}
+.round-label{letter-spacing:.25em;text-transform:uppercase;font-weight:800;font-size:.8rem;color:var(--ice)}
+
+/* top host toolbar */
+.toolbar{position:fixed;top:14px;right:16px;z-index:60;display:flex;gap:.5rem;align-items:center}
+.tool-btn{display:inline-flex;align-items:center;gap:.45rem;border-radius:999px;padding:.55rem 1rem;
+  background:rgba(22,32,45,.78);color:var(--snow);border:1.5px solid rgba(233,223,201,.4);
+  font-weight:700;font-size:.9rem;backdrop-filter:blur(4px)}
+.tool-btn:hover{background:rgba(36,71,53,.85)}

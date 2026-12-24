@@ -1,0 +1,453 @@
+/* Hall of Fame — awards ceremony. All classes prefixed hof- */
+
+.hof-screen {
+  background:
+    radial-gradient(1100px 520px at 50% -8%, rgba(198, 161, 91, .28), transparent 62%),
+    radial-gradient(900px 600px at 8% 30%, rgba(36, 71, 53, .55), transparent 60%),
+    radial-gradient(900px 600px at 92% 30%, rgba(114, 45, 57, .4), transparent 60%),
+    linear-gradient(180deg, var(--navy) 0%, var(--navy2) 46%, #101A14 100%);
+  color: var(--snow);
+  overflow: hidden;
+}
+
+.hof-sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.hof-spotlight {
+  position: absolute;
+  top: -12vh;
+  width: 34vw;
+  height: 78vh;
+  background: linear-gradient(180deg, rgba(233, 223, 201, .20), rgba(233, 223, 201, 0) 78%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  transform-origin: top center;
+  animation: hof-sway 9s ease-in-out infinite alternate;
+}
+.hof-spotlight-left { left: 4vw; }
+.hof-spotlight-right { right: 4vw; animation-delay: -4.5s; }
+@keyframes hof-sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+.hof-flake {
+  position: absolute;
+  top: -3vh;
+  border-radius: 50%;
+  opacity: .85;
+  animation-name: hof-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.hof-flake-0 { background: var(--snow); }
+.hof-flake-1 { background: var(--gold); border-radius: 2px; }
+.hof-flake-2 { background: var(--ice); }
+.hof-flake-3 { background: #B85C6B; border-radius: 2px; }
+@keyframes hof-fall {
+  0% { transform: translate3d(0, -3vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--hof-drift, 0px), 108vh, 0) rotate(340deg); }
+}
+
+.hof-wrap {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, 94vw);
+  margin: 0 auto;
+  padding: 1.4rem 0 4.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.6rem;
+}
+
+.hof-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.hof-topbar-eyebrow { text-align: right; }
+
+/* ---------- Header ---------- */
+.hof-header { text-align: center; display: flex; flex-direction: column; align-items: center; gap: .7rem; }
+
+.hof-trophy-medallion {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #3A2A10;
+  background: radial-gradient(circle at 35% 30%, #F2DCA4, var(--gold) 58%, #9A7A3E);
+  border: 3px solid rgba(233, 223, 201, .75);
+  box-shadow:
+    0 0 0 8px rgba(198, 161, 91, .18),
+    0 0 64px rgba(198, 161, 91, .55),
+    0 18px 40px rgba(0, 0, 0, .5);
+  animation: hof-medallion 3.2s ease-in-out infinite;
+}
+@keyframes hof-medallion {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.hof-title {
+  font-size: clamp(2.6rem, 6.4vw, 5.2rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: .015em;
+  color: var(--cream);
+  text-shadow: 0 4px 0 rgba(0, 0, 0, .25), 0 14px 44px rgba(0, 0, 0, .65);
+}
+
+.hof-ribbon {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  color: var(--gold);
+  width: min(520px, 80vw);
+}
+.hof-ribbon span {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.hof-ribbon span:last-child {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.hof-subtitle {
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  color: var(--ice);
+  max-width: 720px;
+  line-height: 1.45;
+}
+
+/* ---------- Empty state ---------- */
+.hof-empty {
+  text-align: center;
+  padding: 3.4rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+.hof-empty-icon { color: var(--gold); }
+.hof-empty h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); font-weight: 900; }
+.hof-empty p { font-size: 1.2rem; line-height: 1.5; max-width: 560px; color: #5A4632; }
+
+/* ---------- Award cards ---------- */
+.hof-awards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.3rem;
+}
+
+.hof-award {
+  position: relative;
+  text-align: center;
+  padding: 2rem 1.4rem 1.7rem;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(32, 44, 59, .92), rgba(22, 32, 45, .94));
+  border: 2px solid rgba(198, 161, 91, .5);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(233, 223, 201, .18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .85rem;
+  overflow: hidden;
+}
+.hof-award::before {
+  /* spotlight pool at the top of every card */
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 130px;
+  background: radial-gradient(240px 110px at 50% -20%, rgba(198, 161, 91, .38), transparent 70%);
+  pointer-events: none;
+}
+.hof-award::after {
+  /* ribbon tails in the top corners */
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 30px;
+  height: 52px;
+  background: linear-gradient(180deg, var(--oxblood), #5C222D);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .4);
+}
+
+.hof-award-featured {
+  grid-column: 1 / -1;
+  padding: 2.6rem 1.6rem 2.2rem;
+  border-color: var(--gold);
+  background:
+    radial-gradient(700px 300px at 50% -10%, rgba(198, 161, 91, .34), transparent 65%),
+    linear-gradient(180deg, rgba(36, 71, 53, .88), rgba(22, 32, 45, .96));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 46px rgba(198, 161, 91, .28);
+}
+.hof-award-featured .eyebrow { font-size: .95rem; }
+.hof-award-featured .hof-award-name { font-size: 2.2rem; }
+.hof-award-featured .hof-award-value { font-size: 1.5rem; }
+
+.hof-award-icon {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #3A2A10;
+  background: radial-gradient(circle at 35% 30%, #F2DCA4, var(--gold) 62%, #9A7A3E);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .45), 0 0 26px rgba(198, 161, 91, .4);
+}
+
+.hof-award-people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2rem 1.8rem;
+}
+.hof-award-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .45rem;
+}
+.hof-award-name {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--cream);
+}
+.hof-award-value { font-size: 1.18rem; font-weight: 800; color: var(--gold); }
+.hof-award-note { font-size: .95rem; color: var(--ice); }
+
+.hof-award-games {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 1.4rem;
+}
+.hof-award-game {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: var(--cream);
+  line-height: 1.15;
+}
+
+.hof-award-big-number {
+  font-family: var(--font-display);
+  font-size: 4.6rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--cream);
+  text-shadow: 0 0 34px rgba(198, 161, 91, .55);
+}
+
+/* ---------- Sections & leaderboard ---------- */
+.hof-section { display: flex; flex-direction: column; gap: 1.1rem; }
+.hof-section-title {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  font-weight: 900;
+  color: var(--cream);
+  text-shadow: 0 8px 30px rgba(0, 0, 0, .55);
+}
+.hof-section-title svg { color: var(--gold); }
+
+.hof-table-wrap { overflow-x: auto; padding: .6rem .8rem; }
+.hof-table { width: 100%; border-collapse: collapse; font-size: 1.18rem; }
+.hof-table th {
+  text-align: left;
+  padding: .85rem .9rem;
+  font-size: .8rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #7A5E33;
+  border-bottom: 3px solid rgba(198, 161, 91, .55);
+  white-space: nowrap;
+}
+.hof-table td {
+  padding: .8rem .9rem;
+  border-bottom: 1.5px solid rgba(36, 71, 53, .16);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hof-table tbody tr:last-child td { border-bottom: none; }
+.hof-row-champion td { background: rgba(198, 161, 91, .2); }
+.hof-row-champion td:first-child { border-radius: 14px 0 0 14px; }
+.hof-row-champion td:last-child { border-radius: 0 14px 14px 0; }
+
+.hof-rank {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.15rem;
+  background: rgba(36, 71, 53, .14);
+  color: var(--pine);
+}
+.hof-rank-1 { background: radial-gradient(circle at 35% 30%, #F2DCA4, var(--gold)); color: #3A2A10; box-shadow: 0 6px 16px rgba(154, 122, 62, .5); }
+.hof-rank-2 { background: linear-gradient(180deg, #E8ECEE, #B9CED4); color: #33424E; }
+.hof-rank-3 { background: linear-gradient(180deg, #E0B18C, #B4763F); color: #40260F; }
+
+.hof-table-player { display: inline-flex; align-items: center; gap: .85rem; font-size: 1.3rem; font-weight: 800; }
+.hof-crown { color: #9A7A3E; }
+.hof-wlt { font-variant-numeric: tabular-nums; }
+.hof-winpct { color: var(--pine); font-size: 1.3rem; }
+
+/* ---------- Duel history ---------- */
+.hof-history { display: flex; flex-direction: column; gap: .9rem; }
+
+.hof-duel { padding: 1.1rem 1.3rem; }
+.hof-duel-main {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+.hof-duel-seq {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #9A7A3E;
+  min-width: 3ch;
+}
+.hof-duel-matchup {
+  flex: 1 1 460px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.hof-duel-side { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.hof-duel-side-right { text-align: right; }
+.hof-duel-name {
+  display: flex;
+  flex-direction: column;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.hof-duel-name small {
+  font-size: .68rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #7A5E33;
+  font-weight: 800;
+}
+.hof-duel-score {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--oxblood);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.hof-duel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem .6rem;
+  align-items: center;
+}
+.hof-duel-game {
+  font-weight: 800;
+  font-size: .95rem;
+  padding: .32rem .8rem;
+  border-radius: 999px;
+  background: rgba(36, 71, 53, .14);
+  color: var(--pine);
+}
+.hof-duel-result {
+  font-weight: 800;
+  font-size: .95rem;
+  padding: .32rem .8rem;
+  border-radius: 999px;
+}
+.hof-result-win { background: rgba(198, 161, 91, .35); color: #5C4517; }
+.hof-result-tie { background: rgba(62, 92, 118, .18); color: #33424E; }
+.hof-duel-gift {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .95rem;
+  font-weight: 700;
+  color: #5A4632;
+}
+
+.hof-duel-actions { display: flex; gap: .55rem; margin-left: auto; }
+.hof-delete-btn {
+  background: rgba(114, 45, 57, .1);
+  color: var(--oxblood);
+  border-color: rgba(114, 45, 57, .45);
+}
+.hof-delete-btn:hover { background: rgba(114, 45, 57, .2); }
+
+/* ---------- Inline edit ---------- */
+.hof-edit {
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 2px dashed rgba(198, 161, 91, .6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+}
+.hof-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #7A5E33;
+}
+.hof-edit-field select,
+.hof-edit-field input { font-size: 1.05rem; }
+.hof-edit-score input { width: 110px; text-align: center; }
+.hof-edit-actions { display: flex; gap: .55rem; margin-left: auto; }
+.hof-cancel-btn {
+  background: rgba(36, 71, 53, .1);
+  color: var(--pine);
+  border-color: rgba(36, 71, 53, .4);
+}
+.hof-cancel-btn:hover { background: rgba(36, 71, 53, .2); }
+
+/* ---------- Host controls ---------- */
+.hof-controls {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 1.4rem;
+  border-radius: 22px;
+  border: 2px dashed rgba(198, 161, 91, .5);
+  background: rgba(22, 32, 45, .55);
+}
+.hof-reset-btn { box-shadow: 0 4px 14px rgba(0, 0, 0, .35), 0 0 0 2px rgba(184, 92, 107, .35); }
+.hof-controls-note { color: var(--ice); font-size: 1rem; }
+
+@media (max-width: 640px) {
+  .hof-duel-actions { margin-left: 0; }
+  .hof-edit-actions { margin-left: 0; }
+  .hof-table { font-size: 1.02rem; }
+  .hof-table-player { font-size: 1.1rem; }
+}

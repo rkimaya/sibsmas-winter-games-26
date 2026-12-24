@@ -1,0 +1,165 @@
+// Trivia Showdown data.
+//
+// Two pools: `general` and `christmas`. "Mixed" shuffles both together.
+// Each question is either multiple choice (provide `options` with exactly
+// 4 entries and `correctIndex` pointing at the right one) or open-ended
+// (omit `options`/`correctIndex`; the host reveals `answer` and judges
+// the verbal response). `answer` is always the display text of the
+// correct answer, for both kinds. `difficulty` is informational only.
+//
+// To edit: add/remove entries freely — keep ids unique. Facts here are
+// deliberately unambiguous (no "largest" questions with disputed answers).
+
+export type TriviaCategory = 'general' | 'christmas';
+
+export interface TriviaQuestion {
+  id: string;
+  category: TriviaCategory;
+  question: string;
+  /** Multiple-choice options (4). Omit for open-ended questions. */
+  options?: string[];
+  /** Index into `options` of the correct choice. Required with `options`. */
+  correctIndex?: number;
+  /** Display text of the correct answer (both kinds). */
+  answer: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+}
+
+export const TRIVIA_QUESTIONS: TriviaQuestion[] = [
+  // ---------------------------------------------------------- general (24)
+  { id: 'g-australia-capital', category: 'general', difficulty: 'medium',
+    question: 'What is the capital city of Australia?',
+    options: ['Sydney', 'Melbourne', 'Canberra', 'Perth'], correctIndex: 2, answer: 'Canberra' },
+  { id: 'g-gold-symbol', category: 'general', difficulty: 'medium',
+    question: 'What is the chemical symbol for gold?', answer: 'Au' },
+  { id: 'g-largest-planet', category: 'general', difficulty: 'easy',
+    question: 'Which planet is the largest in our solar system?',
+    options: ['Saturn', 'Jupiter', 'Neptune', 'Earth'], correctIndex: 1, answer: 'Jupiter' },
+  { id: 'g-hexagon', category: 'general', difficulty: 'easy',
+    question: 'How many sides does a hexagon have?', answer: '6' },
+  { id: 'g-romeo-author', category: 'general', difficulty: 'easy',
+    question: 'Who wrote the play Romeo and Juliet?',
+    options: ['Charles Dickens', 'Jane Austen', 'William Shakespeare', 'Mark Twain'],
+    correctIndex: 2, answer: 'William Shakespeare' },
+  { id: 'g-tallest-animal', category: 'general', difficulty: 'easy',
+    question: 'What is the tallest land animal in the world?', answer: 'The giraffe' },
+  { id: 'g-japan-currency', category: 'general', difficulty: 'easy',
+    question: 'What is the currency of Japan?',
+    options: ['Won', 'Yuan', 'Yen', 'Ringgit'], correctIndex: 2, answer: 'The yen' },
+  { id: 'g-freezing', category: 'general', difficulty: 'easy',
+    question: 'At what temperature Celsius does water freeze?', answer: '0 degrees Celsius' },
+  { id: 'g-first-president', category: 'general', difficulty: 'easy',
+    question: 'Who was the first president of the United States?',
+    options: ['Thomas Jefferson', 'Abraham Lincoln', 'John Adams', 'George Washington'],
+    correctIndex: 3, answer: 'George Washington' },
+  { id: 'g-continents', category: 'general', difficulty: 'easy',
+    question: 'How many continents are there in the commonly used seven-continent model?',
+    answer: '7' },
+  { id: 'g-hardest', category: 'general', difficulty: 'medium',
+    question: 'Which of these is the hardest naturally occurring substance?',
+    options: ['Quartz', 'Diamond', 'Titanium', 'Granite'], correctIndex: 1, answer: 'Diamond' },
+  { id: 'g-thermometer', category: 'general', difficulty: 'easy',
+    question: 'What instrument is used to measure temperature?', answer: 'A thermometer' },
+  { id: 'g-largest-ocean', category: 'general', difficulty: 'easy',
+    question: 'Which is the largest ocean on Earth?',
+    options: ['Atlantic', 'Indian', 'Arctic', 'Pacific'], correctIndex: 3, answer: 'The Pacific Ocean' },
+  { id: 'g-sqrt-144', category: 'general', difficulty: 'medium',
+    question: 'What is the square root of 144?', answer: '12' },
+  { id: 'g-plant-gas', category: 'general', difficulty: 'easy',
+    question: 'Which gas do plants absorb from the air for photosynthesis?',
+    options: ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Helium'],
+    correctIndex: 2, answer: 'Carbon dioxide' },
+  { id: 'g-france-capital', category: 'general', difficulty: 'easy',
+    question: 'What is the capital city of France?', answer: 'Paris' },
+  { id: 'g-soccer-players', category: 'general', difficulty: 'easy',
+    question: 'How many players does a soccer team have on the field at one time?',
+    options: ['9', '10', '11', '12'], correctIndex: 2, answer: '11' },
+  { id: 'g-guacamole', category: 'general', difficulty: 'easy',
+    question: 'What is the main ingredient in guacamole?', answer: 'Avocado' },
+  { id: 'g-red-planet', category: 'general', difficulty: 'easy',
+    question: 'Which planet is known as the Red Planet?',
+    options: ['Venus', 'Mars', 'Mercury', 'Jupiter'], correctIndex: 1, answer: 'Mars' },
+  { id: 'g-minutes', category: 'general', difficulty: 'medium',
+    question: 'How many minutes are there in two and a half hours?', answer: '150 minutes' },
+  { id: 'g-liquid-metal', category: 'general', difficulty: 'medium',
+    question: 'Which of these metals is liquid at room temperature?',
+    options: ['Iron', 'Copper', 'Mercury', 'Aluminum'], correctIndex: 2, answer: 'Mercury' },
+  { id: 'g-harry-potter', category: 'general', difficulty: 'easy',
+    question: 'Who wrote the Harry Potter books?', answer: 'J.K. Rowling' },
+  { id: 'g-great-wall', category: 'general', difficulty: 'easy',
+    question: 'The Great Wall is located in which country?',
+    options: ['Japan', 'China', 'India', 'Mongolia'], correctIndex: 1, answer: 'China' },
+  { id: 'g-smallest-prime', category: 'general', difficulty: 'medium',
+    question: 'What is the smallest prime number?', answer: '2' },
+
+  // -------------------------------------------------------- christmas (24)
+  { id: 'c-reindeer-count', category: 'christmas', difficulty: 'easy',
+    question: 'Including Rudolph, how many reindeer pull Santa\u2019s sleigh in the popular stories?',
+    answer: '9' },
+  { id: 'c-poinsettia', category: 'christmas', difficulty: 'medium',
+    question: 'The poinsettia plant is native to which country?',
+    options: ['Spain', 'Mexico', 'Italy', 'Canada'], correctIndex: 1, answer: 'Mexico' },
+  { id: 'c-christmas-carol', category: 'christmas', difficulty: 'easy',
+    question: 'Who wrote the novella A Christmas Carol?', answer: 'Charles Dickens' },
+  { id: 'c-scrooge-name', category: 'christmas', difficulty: 'medium',
+    question: 'What is Scrooge\u2019s first name in A Christmas Carol?',
+    options: ['Jacob', 'Ebenezer', 'Bob', 'Fred'], correctIndex: 1, answer: 'Ebenezer' },
+  { id: 'c-mistletoe', category: 'christmas', difficulty: 'easy',
+    question: 'Under what plant do people traditionally kiss at Christmas?', answer: 'Mistletoe' },
+  { id: 'c-tree-origin', category: 'christmas', difficulty: 'medium',
+    question: 'The decorated Christmas tree tradition is most commonly credited to which country?',
+    options: ['France', 'England', 'Germany', 'Norway'], correctIndex: 2, answer: 'Germany' },
+  { id: 'c-twelve-days-total', category: 'christmas', difficulty: 'hard',
+    question: 'In total, how many gifts are given across all twelve days in the song "The Twelve Days of Christmas"?',
+    answer: '364' },
+  { id: 'c-home-alone', category: 'christmas', difficulty: 'medium',
+    question: 'In the movie Home Alone, which city does the family travel to, leaving Kevin behind?',
+    options: ['London', 'Paris', 'New York', 'Chicago'], correctIndex: 1, answer: 'Paris' },
+  { id: 'c-grinch-dog', category: 'christmas', difficulty: 'medium',
+    question: 'What is the name of the Grinch\u2019s dog?', answer: 'Max' },
+  { id: 'c-nutcracker', category: 'christmas', difficulty: 'easy',
+    question: 'Which famous ballet is traditionally performed at Christmas?',
+    options: ['Swan Lake', 'The Nutcracker', 'Giselle', 'Copp\u00e9lia'],
+    correctIndex: 1, answer: 'The Nutcracker' },
+  { id: 'c-bethlehem', category: 'christmas', difficulty: 'easy',
+    question: 'According to the Bible, in which town was Jesus born?', answer: 'Bethlehem' },
+  { id: 'c-ghosts', category: 'christmas', difficulty: 'hard',
+    question: 'Including Jacob Marley, how many ghosts visit Scrooge in A Christmas Carol?',
+    options: ['2', '3', '4', '5'], correctIndex: 2, answer: '4' },
+  { id: 'c-eggnog', category: 'christmas', difficulty: 'easy',
+    question: 'What is the creamy, spiced holiday drink made with milk, cream, eggs, and nutmeg called?',
+    answer: 'Eggnog' },
+  { id: 'c-blitzen', category: 'christmas', difficulty: 'hard',
+    question: 'Which reindeer\u2019s name comes from the German word for lightning?',
+    options: ['Dasher', 'Comet', 'Blitzen', 'Vixen'], correctIndex: 2, answer: 'Blitzen' },
+  { id: 'c-feliz-navidad', category: 'christmas', difficulty: 'easy',
+    question: 'What does the Spanish greeting "Feliz Navidad" mean in English?',
+    answer: 'Merry Christmas' },
+  { id: 'c-first-card', category: 'christmas', difficulty: 'hard',
+    question: 'In which year was the first commercial Christmas card sent?',
+    options: ['1743', '1843', '1901', '1943'], correctIndex: 1, answer: '1843' },
+  { id: 'c-grinch-author', category: 'christmas', difficulty: 'easy',
+    question: 'Who wrote the book How the Grinch Stole Christmas?', answer: 'Dr. Seuss' },
+  { id: 'c-elf-food', category: 'christmas', difficulty: 'medium',
+    question: 'In the movie Elf, which of these is one of the four main food groups for elves?',
+    options: ['Popcorn', 'Syrup', 'Pizza', 'Ice cream'], correctIndex: 1, answer: 'Syrup' },
+  { id: 'c-snowflake', category: 'christmas', difficulty: 'medium',
+    question: 'How many points (arms) does a typical snowflake have?', answer: '6' },
+  { id: 'c-st-nicholas-day', category: 'christmas', difficulty: 'hard',
+    question: 'On what date is St. Nicholas Day celebrated in many countries?',
+    options: ['December 1', 'December 6', 'December 13', 'December 24'],
+    correctIndex: 1, answer: 'December 6' },
+  { id: 'c-stockings', category: 'christmas', difficulty: 'easy',
+    question: 'What do children traditionally hang by the fireplace for Santa to fill?',
+    answer: 'Stockings' },
+  { id: 'c-pere-noel', category: 'christmas', difficulty: 'medium',
+    question: 'In which country is Santa Claus called P\u00e8re No\u00ebl?',
+    options: ['Italy', 'Spain', 'France', 'Belgium'], correctIndex: 2, answer: 'France' },
+  { id: 'c-gingerbread-origin', category: 'christmas', difficulty: 'hard',
+    question: 'Gingerbread houses are most commonly credited to which country?',
+    answer: 'Germany' },
+  { id: 'c-boxing-day', category: 'christmas', difficulty: 'medium',
+    question: 'Boxing Day, celebrated in the UK and Commonwealth countries, falls on which date?',
+    options: ['December 24', 'December 26', 'December 31', 'January 1'],
+    correctIndex: 1, answer: 'December 26' },
+];
