@@ -2,6 +2,8 @@ import { useMemo, type CSSProperties } from 'react';
 import { Trophy } from 'lucide-react';
 import type { GameId } from '../types';
 import { GAMES } from '../config/games';
+import { PLAYERS } from '../config/players';
+import Avatar from './Avatar';
 import '../styles/village.css';
 
 /* ------------------------------------------------------------------ */
@@ -904,6 +906,21 @@ export default function Village(props: {
         </span>
         <span className="vil-hof-post" aria-hidden="true" />
       </button>
+
+
+      {/* the family, gathered in the village square */}
+      <div className="vil-cast" aria-label="Tonight's competitors">
+        {PLAYERS.map((player, i) => (
+          <figure
+            key={player.id}
+            className="vil-cast-member"
+            style={{ animationDelay: `${i * 0.35}s` }}
+          >
+            <Avatar player={player} size={62} />
+            <figcaption>{player.name}</figcaption>
+          </figure>
+        ))}
+      </div>
 
       {/* falling snow */}
       <div className="vil-snow" aria-hidden="true">
