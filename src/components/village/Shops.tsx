@@ -378,6 +378,16 @@ export function Sign({ lines, sub, c, y = 0 }: { lines: string[]; sub: string; c
   );
 }
 
+/** Drifts piled over the doorway of a shop that can't be picked right now. */
+export function SnowedIn({ w = 300 }: { w?: number }) {
+  return (
+    <g>
+      <path d={`M${-w / 2} 14 Q${-w * 0.46} -34 ${-w * 0.3} -30 Q${-w * 0.2} -78 ${-w * 0.04} -74 Q${w * 0.12} -84 ${w * 0.2} -46 Q${w * 0.38} -50 ${w * 0.44} -12 Q${w / 2} -8 ${w / 2} 14 Z`} fill="#DCE6FB" />
+      <path d={`M${-w / 2} 16 Q${-w * 0.42} -20 ${-w * 0.27} -14 Q${-w * 0.12} -56 ${w * 0.02} -50 Q${w * 0.16} -56 ${w * 0.24} -22 Q${w * 0.4} -26 ${w / 2} 16 Z`} fill="#FFFFFF" />
+    </g>
+  );
+}
+
 /** A single building on its own, for title cards. */
 export function ShopPortrait({ id }: { id: GameId }) {
   const Art = SHOP_ART[id];

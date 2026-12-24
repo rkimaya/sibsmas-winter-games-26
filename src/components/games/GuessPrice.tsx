@@ -152,12 +152,12 @@ export default function GuessPrice({ playerA, playerB, onFinish, onExit }: GameP
       <div className="scorebar">
         <div className={`score-card${scoreA > scoreB ? ' leading' : ''}`}>
           <Avatar player={playerA} size={54} />
-          <div><div className="who">{playerA.name}</div><div className="role">Challenger</div></div>
+          <div><div className="who">{playerA.name}</div><div className="role">Thief</div></div>
           <div className="pts"><span key={scoreA} className="ga-pop">{scoreA}</span></div>
         </div>
         <div className={`score-card right${scoreB > scoreA ? ' leading' : ''}`}>
           <Avatar player={playerB} size={54} />
-          <div><div className="who">{playerB.name}</div><div className="role">Defender</div></div>
+          <div><div className="who">{playerB.name}</div><div className="role">Gift owner</div></div>
           <div className="pts"><span key={scoreB} className="ga-pop">{scoreB}</span></div>
         </div>
       </div>
@@ -293,7 +293,7 @@ export default function GuessPrice({ playerA, playerB, onFinish, onExit }: GameP
         {phase === 'confirm' && (
           <section className="panel ga-confirm ga-rise">
             <div className="eyebrow" style={{ color: 'var(--oxblood)' }}>Final Score</div>
-            <h3>{winnerName ? `${winnerName} knows the Emporium best!` : 'An exactly-even Emporium tie!'}</h3>
+            <h3>{winnerName ? `${winnerName} knows the Emporium best!` : `A tie! ${playerB.name} keeps the gift.`}</h3>
             <div className="ga-final-score">
               <div className="ga-final-side">
                 <Avatar player={playerA} size={72} />

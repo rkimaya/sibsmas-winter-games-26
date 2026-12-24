@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Volume2, VolumeX, Home, Trophy, Settings as SettingsIcon, Gift, Check, Sparkles, ArrowLeft, Play } from 'lucide-react';
-import type { DuelRecord, GameId, GameResult, Settings } from './types';
+import { Volume2, VolumeX, Home, Trophy, Settings as SettingsIcon, Check, Sparkles, ArrowLeft, Play, Trash2 } from 'lucide-react';
+import type { DuelRecord, GameId, GameResult, Player, Settings } from './types';
 import { PLAYERS } from './config/players';
-import { gameById } from './config/games';
+import { GAMES, gameById } from './config/games';
 import { loadDuels, saveDuels, loadSettings, saveSettings } from './lib/storage';
+import { snowedInShops } from './lib/snow';
 import { setMuted, playFanfare, playChime } from './lib/sound';
 import Village from './components/Village';
-import MatchupSelect from './components/MatchupSelect';
+import Avatar from './components/Avatar';
 import SnowGlobe from './components/SnowGlobe';
 import Room from './components/village/Room';
 import { ShopPortrait } from './components/village/Shops';
@@ -20,8 +21,9 @@ import SurveySays from './components/games/SurveySays';
 import TriviaShowdown from './components/games/TriviaShowdown';
 import './styles/app.css';
 
-type Screen = 'village' | 'intro' | 'select' | 'globe' | 'game' | 'winner' | 'hall';
+type Screen = 'village' | 'globe' | 'intro' | 'game' | 'winner' | 'hall';
 
+const ALL_SHOPS = GAMES.map((g) => g.id);
 const playerById = (id: string) => PLAYERS.find((p) => p.id === id)!;
 const uid = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -34,8 +36,9 @@ export default function App() {
   const [challengerId, setChallengerId] = useState<string | null>(null);
   const [defenderId, setDefenderId] = useState<string | null>(null);
   const [result, setResult] = useState<GameResult | null>(null);
-  const [giftTransferred, setGiftTransferred] = useState<boolean | null>(null);
-  const [recorded, setRecorded] = useState(false);
+  const [stolen, setStolen] = useState(false);
+  /** set while the pair race through the village to a shop */
+  const [runTo, setRunTo] = useState<GameId | null>(null);
   const [duels, setDuels] = useState<DuelRecord[]>(() => loadDuels());
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
   const [showSettings, setShowSettings] = useState(false);
@@ -55,25 +58,44 @@ export default function App() {
       rot: (i * 53) % 360, round: i % 3 === 0,
     })), [screen === 'winner']);
 
-  const goVillage = (confirmLeave = false) => {
-    if (confirmLeave && !window.confirm('Leave this duel? Unrecorded progress will be lost.')) return;
-    setScreen('village'); setResult(null); setRecorded(false); setGiftTransferred(null);
+  const snowedIn = useMemo(() => snowedInShops(defenderId, duels, ALL_SHOPS), [defenderId, duels]);
+
+  const clearPlayers = () => { setChallengerId(null); setDefenderId(null); };
+
+  /** Back to the street for the next steal. */
+  const goVillage = () => {
+    setScreen('village'); setResult(null); setRunTo(null); clearPlayers();
   };
 
-  const recordDuel = () => {
-    if (recorded || !result || !challengerId || !defenderId) return;
+  /** True when nothing would be lost, or the host is happy to lose it. */
+  const okToLeave = () =>
+    (screen !== 'game' && screen !== 'winner') || window.confirm('Leave without saving this duel?');
+
+  const pickPlayer = (p: Player) => {
+    if (p.id === challengerId) setChallengerId(null);
+    else if (!challengerId) setChallengerId(p.id);
+    else setDefenderId(p.id);
+  };
+
+  const headFor = (id: GameId) => { setGameId(id); setScreen('village'); setRunTo(id); };
+
+
+  const saveDuel = () => {
+    if (!result || !challengerId || !defenderId) return;
     const loserId = result.tie || !result.winnerId ? null
       : result.winnerId === challengerId ? defenderId : challengerId;
     const duel: DuelRecord = {
       id: uid(), challengerId, defenderId, gameId,
       winnerId: result.tie ? null : result.winnerId, loserId, tie: result.tie,
       scoreChallenger: result.scoreA, scoreDefender: result.scoreB,
-      giftTransferred, timestamp: new Date().toISOString(), sequence: duels.length + 1,
+      giftTransferred: stolen, timestamp: new Date().toISOString(), sequence: duels.length + 1,
     };
     setDuels((d) => [...d, duel]);
-    setRecorded(true);
     playChime();
+    goVillage();
   };
+
+  const onStreet = screen === 'village' || screen === 'globe';
 
   const GameComponent = {
     logo: LogoShowdown, spelling: SpellingBee, price: GuessPrice,
@@ -82,15 +104,15 @@ export default function App() {
 
   return (
     <div className={`app ${settings.reducedMotion ? 'reduced-motion' : ''}`}>
-      {screen !== 'village' && <Room key={screen === 'hall' ? 'hall' : gameId} id={screen === 'hall' ? 'hall' : gameId} />}
+      {!onStreet && <Room key={screen === 'hall' ? 'hall' : gameId} id={screen === 'hall' ? 'hall' : gameId} />}
       <div className="toolbar">
-        {screen !== 'village' && (
-          <button className="tool-btn" onClick={() => goVillage(screen === 'game' || (screen === 'winner' && !recorded))}>
+        {!onStreet && (
+          <button className="tool-btn" onClick={() => { if (okToLeave()) goVillage(); }}>
             <Home size={16} /> Village
           </button>
         )}
-        {screen !== 'hall' && screen !== 'village' && (
-          <button className="tool-btn" onClick={() => setScreen('hall')}><Trophy size={16} /> Hall of Fame</button>
+        {!onStreet && screen !== 'hall' && (
+          <button className="tool-btn" onClick={() => { if (okToLeave()) setScreen('hall'); }}><Trophy size={16} /> Hall of Fame</button>
         )}
         <button className="tool-btn" aria-label={settings.muted ? 'Unmute' : 'Mute'}
           onClick={() => setSettings((s) => ({ ...s, muted: !s.muted }))}>
@@ -124,13 +146,25 @@ export default function App() {
         </div>
       )}
 
-      {screen === 'village' && (
-        <Village duelCount={duels.length}
-          onSelect={(id) => { setGameId(id); setScreen('intro'); }}
+      {onStreet && (
+        <Village thief={challenger} owner={defender} snowedIn={snowedIn} runTo={runTo} veiled={screen === 'globe'}
+          calm={settings.reducedMotion} duelCount={duels.length}
+          onPickPlayer={pickPlayer}
+          onSwap={() => { setChallengerId(defenderId); setDefenderId(challengerId); }}
+          onClear={clearPlayers}
+          onSelect={headFor}
+          onArrive={() => { setRunTo(null); setScreen('intro'); }}
+          onSurprise={() => setScreen('globe')}
           onHallOfFame={() => setScreen('hall')} />
       )}
 
-      {screen === 'intro' && (
+      {screen === 'globe' && (
+        <SnowGlobe shops={ALL_SHOPS.filter((id) => !snowedIn.includes(id))}
+          reducedMotion={settings.reducedMotion}
+          onBack={() => setScreen('village')} onPlay={headFor} />
+      )}
+
+      {screen === 'intro' && challenger && defender && (
         <div className="screen intro" style={{ ['--accent' as string]: game.accent }}>
           <div className="intro-card panel">
             <ShopPortrait id={gameId} />
@@ -138,32 +172,28 @@ export default function App() {
             <h1>{game.title}</h1>
             <p className="intro-tagline">{game.tagline}</p>
             <p className="intro-desc">{game.description}</p>
+            <div className="intro-match">
+              <Avatar player={challenger} size={64} />
+              <div><strong>{challenger.name}</strong><span>wants the gift</span></div>
+              <b className="intro-vs">VS</b>
+              <div><strong>{defender.name}</strong><span>keeps it if they tie</span></div>
+              <Avatar player={defender} size={64} />
+            </div>
             <div className="host-row">
-              <button className="btn btn-ghost dark" onClick={() => goVillage()}><ArrowLeft size={18} /> Village</button>
-              <button className="btn btn-gold btn-big" onClick={() => setScreen('select')}>
-                <Play size={22} /> Start Challenge
+              <button className="btn btn-ghost dark" onClick={() => setScreen('village')}><ArrowLeft size={18} /> Change shop</button>
+              <button className="btn btn-gold btn-big" onClick={() => setScreen('game')}>
+                <Play size={22} /> Let&rsquo;s play
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {screen === 'select' && (
-        <MatchupSelect gameId={gameId} onBack={() => setScreen('intro')}
-          onConfirm={(c, d) => { setChallengerId(c); setDefenderId(d); setScreen('globe'); }} />
-      )}
-
-      {screen === 'globe' && challenger && defender && (
-        <SnowGlobe playerA={challenger} playerB={defender} gameId={gameId}
-          reducedMotion={settings.reducedMotion}
-          onBack={() => setScreen('select')} onPlay={() => setScreen('game')} />
-      )}
-
       {screen === 'game' && challenger && defender && (
         <div className="screen game-screen" style={{ ['--accent' as string]: game.accent }}>
           <GameComponent playerA={challenger} playerB={defender}
-            onExit={() => goVillage(true)}
-            onFinish={(r) => { setResult(r); setRecorded(false); setGiftTransferred(null); setScreen('winner'); playFanfare(); }} />
+            onExit={() => { if (okToLeave()) goVillage(); }}
+            onFinish={(r) => { setResult(r); setStolen(!r.tie && r.winnerId === challengerId); setScreen('winner'); playFanfare(); }} />
         </div>
       )}
 
@@ -177,47 +207,26 @@ export default function App() {
             ))}
           </div>
           <div className="eyebrow"><Sparkles size={16} /> {game.title} — Final Result</div>
-          {result.tie || !winner ? (
-            <>
-              <h1 className="winner-title">It's a Tie!</h1>
-              <div className="winner-pair">
-                <div><FullBody player={challenger} /><div className="winner-name">{challenger.name}</div></div>
-                <div className="winner-vs">VS</div>
-                <div><FullBody player={defender} /><div className="winner-name">{defender.name}</div></div>
-              </div>
-            </>
-          ) : (
-            <>
-              <h1 className="winner-title">{winner.name} Wins!</h1>
-              <div className="winner-spotlight"><FullBody player={winner} wave /></div>
-            </>
-          )}
+          <h1 className="winner-title">{stolen ? `${challenger.name} steals the gift!` : `${defender.name} keeps the gift!`}</h1>
+          <div className="winner-spotlight"><FullBody player={stolen ? challenger : defender} wave /></div>
           <div className="winner-score">
-            {challenger.name} <strong>{result.scoreA}</strong> — <strong>{result.scoreB}</strong> {defender.name}
+            {result.tie || !winner ? 'A tie goes to the gift owner' : 'Final score'} · {challenger.name} <strong>{result.scoreA}</strong> — <strong>{result.scoreB}</strong> {defender.name}
           </div>
 
           <div className="panel record-panel">
-            <div className="record-q"><Gift size={20} /> Did the gift change hands?</div>
-            <div className="host-row">
-              {([true, false, null] as const).map((v) => (
-                <button key={String(v)} disabled={recorded}
-                  className={`btn btn-small ${giftTransferred === v ? 'btn-gold' : 'btn-ghost dark'}`}
-                  onClick={() => setGiftTransferred(v)}>
-                  {v === true ? 'Yes, gift stolen' : v === false ? 'No, gift stayed' : "Don't record"}
+            <div className="gift-switch" role="group" aria-label="Where did the gift end up?">
+              {([[true, `${challenger.name} takes it`], [false, `${defender.name} keeps it`]] as const).map(([v, label]) => (
+                <button key={label} className={stolen === v ? 'on' : ''} aria-pressed={stolen === v} onClick={() => setStolen(v)}>
+                  {stolen === v && <Check size={18} aria-hidden />} {label}
                 </button>
               ))}
             </div>
-            {recorded ? (
-              <div className="recorded-note"><Check size={20} /> Duel recorded in the Hall of Fame log.</div>
-            ) : (
-              <button className="btn btn-oxblood btn-big" onClick={recordDuel}>Record This Duel</button>
-            )}
             <div className="host-row">
-              <button className="btn btn-pine" onClick={() => goVillage(!recorded)}>
-                <Home size={18} /> Return to Village
+              <button className="btn btn-ghost dark" onClick={() => { if (window.confirm('Throw this result away?')) goVillage(); }}>
+                <Trash2 size={18} /> Discard
               </button>
-              <button className="btn btn-ghost dark" onClick={() => { if (recorded || window.confirm('Leave without recording this duel?')) setScreen('hall'); }}>
-                <Trophy size={18} /> Hall of Fame
+              <button className="btn btn-gold btn-big" onClick={saveDuel}>
+                <Home size={22} /> Save &amp; back to the village
               </button>
             </div>
           </div>

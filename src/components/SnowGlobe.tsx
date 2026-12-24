@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, FastForward, Play } from 'lucide-react';
-import type { GameId, Player } from '../types';
+import type { GameId } from '../types';
 import { gameById } from '../config/games';
 import { playChime, playFanfare } from '../lib/sound';
-import { FullBody } from './village/Villager';
+import { ShopPortrait } from './village/Shops';
 import '../styles/matchup.css';
 
 /**
- * SnowGlobe — the signature reveal. A calm, frosted globe shakes harder and
- * harder, snow swirls, the two contenders materialise inside facing off,
- * the snow settles and clears, and "VS." pops with a fanfare.
+ * SnowGlobe — "Surprise us". When the gift owner can't decide, the globe
+ * shakes harder and harder, snow swirls, and a random open shop appears.
  *
- * Timeline (~3.2s): calm → shake (chime) → swirl + fighters appear →
- * settle → revealed (fanfare). Skippable; reducedMotion jumps to revealed.
+ * Timeline (~3s): calm → shake (chime) → swirl → settle → revealed (fanfare).
+ * Skippable; reducedMotion jumps to revealed.
  */
 
 type Phase = 'calm' | 'shake' | 'swirl' | 'settle' | 'revealed';
@@ -188,20 +187,18 @@ function GlobeScene() {
 }
 
 export default function SnowGlobe({
-  playerA,
-  playerB,
-  gameId,
+  shops,
   onPlay,
   onBack,
   reducedMotion = false,
 }: {
-  playerA: Player;
-  playerB: Player;
-  gameId: GameId;
-  onPlay: () => void;
+  /** the shops it may land on */
+  shops: GameId[];
+  onPlay: (id: GameId) => void;
   onBack: () => void;
   reducedMotion?: boolean;
 }) {
+  const [gameId] = useState(() => shops[Math.floor(Math.random() * shops.length)]);
   const game = gameById(gameId);
   const [phase, setPhase] = useState<Phase>(reducedMotion ? 'revealed' : 'calm');
   const timers = useRef<number[]>([]);
@@ -243,7 +240,6 @@ export default function SnowGlobe({
   }, [reducedMotion]);
 
   const revealed = phase === 'revealed';
-  const fightersIn = phase === 'swirl' || phase === 'settle' || revealed;
 
   return (
     <section className={`screen sg-screen sg-phase-${phase}`}>
@@ -254,20 +250,15 @@ export default function SnowGlobe({
       <header className="sg-head" aria-live="polite">
         {revealed ? (
           <div key="revealed" className="sg-head-revealed">
-            <p className="eyebrow">The Challenge Is On</p>
-            <h1 className="sg-versus">
-              {playerA.name} <span className="sg-versus-vs">VS.</span> {playerB.name}
-            </h1>
-            <p className="sg-upnext">
-              Up next: <strong>{game.title}</strong>
-              <span className="sg-upnext-building"> · {game.building}</span>
-            </p>
+            <p className="eyebrow">The globe has spoken</p>
+            <h1 className="sg-versus">{game.title}!</h1>
+            <p className="sg-upnext">{game.tagline}</p>
           </div>
         ) : (
           <div key="waiting" className="sg-head-waiting">
-            <p className="eyebrow">{game.building}</p>
+            <p className="eyebrow">Surprise us</p>
             <h1 className="sg-stirring">The snow is stirring…</h1>
-            <p className="sg-upnext">Two contenders are about to appear.</p>
+            <p className="sg-upnext">Which shop will it be?</p>
           </div>
         )}
       </header>
@@ -278,18 +269,7 @@ export default function SnowGlobe({
 
           {/* everything that lives inside the glass */}
           <div className="sg-glass">
-            <div className={`sg-fighter sg-fighter--a${fightersIn ? ' sg-fighter--in' : ''}`}>
-              <FullBody player={playerA} wave />
-              <span className="sg-nameplate" style={{ ['--pc' as string]: playerA.color } as React.CSSProperties}>
-                {playerA.name}
-              </span>
-            </div>
-            <div className={`sg-fighter sg-fighter--b${fightersIn ? ' sg-fighter--in' : ''}`}>
-              <FullBody player={playerB} />
-              <span className="sg-nameplate" style={{ ['--pc' as string]: playerB.color } as React.CSSProperties}>
-                {playerB.name}
-              </span>
-            </div>
+            {revealed && <div className="sg-shop"><ShopPortrait id={gameId} /></div>}
 
             <div className="sg-snow" aria-hidden>
               {flakes.map((f, i) => (
@@ -313,11 +293,6 @@ export default function SnowGlobe({
             </div>
 
             <div className="sg-frost" aria-hidden />
-            {revealed && (
-              <div className="sg-vs" aria-hidden>
-                VS.
-              </div>
-            )}
             <div className="sg-shine" aria-hidden />
           </div>
         </div>
@@ -326,8 +301,8 @@ export default function SnowGlobe({
 
       <footer className="sg-actions">
         {revealed && (
-          <button type="button" className="btn btn-gold btn-big sg-play" onClick={onPlay} autoFocus>
-            <Play size={24} aria-hidden /> LET&rsquo;S PLAY
+          <button type="button" className="btn btn-gold btn-big sg-play" onClick={() => onPlay(gameId)} autoFocus>
+            <Play size={24} aria-hidden /> Run for it!
           </button>
         )}
       </footer>

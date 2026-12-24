@@ -127,7 +127,7 @@ function Motif({ clue }: { clue: LogoClue }) {
 export default function LogoShowdown({ playerA, playerB, onFinish, onExit }: GameProps) {
   const [phase, setPhase] = useState<'setup' | 'play' | 'confirm'>('setup');
   const [types, setTypes] = useState<Record<LogoRoundType, boolean>>({ logo: true, tagline: true, commercial: true });
-  const [count, setCount] = useState(7);
+  const [count, setCount] = useState(5);
   const [deck, setDeck] = useState<Clue[]>([]);
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -186,12 +186,12 @@ export default function LogoShowdown({ playerA, playerB, onFinish, onExit }: Gam
       <div className="scorebar">
         <div className={`score-card${scoreA > scoreB ? ' leading' : ''}`}>
           <Avatar player={playerA} size={54} />
-          <div><div className="who">{playerA.name}</div><div className="role">Challenger</div></div>
+          <div><div className="who">{playerA.name}</div><div className="role">Thief</div></div>
           <div className="pts"><span key={scoreA} className="ga-pop">{scoreA}</span></div>
         </div>
         <div className={`score-card right${scoreB > scoreA ? ' leading' : ''}`}>
           <Avatar player={playerB} size={54} />
-          <div><div className="who">{playerB.name}</div><div className="role">Defender</div></div>
+          <div><div className="who">{playerB.name}</div><div className="role">Gift owner</div></div>
           <div className="pts"><span key={scoreB} className="ga-pop">{scoreB}</span></div>
         </div>
       </div>
@@ -300,7 +300,7 @@ export default function LogoShowdown({ playerA, playerB, onFinish, onExit }: Gam
         {phase === 'confirm' && (
           <section className="panel ga-confirm ga-rise">
             <div className="eyebrow" style={{ color: 'var(--oxblood)' }}>Final Score</div>
-            <h3>{winnerName ? `${winnerName} wins the window!` : 'A dead heat at the department store!'}</h3>
+            <h3>{winnerName ? `${winnerName} wins the window!` : `A tie! ${playerB.name} keeps the gift.`}</h3>
             <div className="ga-final-score">
               <div className="ga-final-side">
                 <Avatar player={playerA} size={72} />

@@ -19,14 +19,9 @@
   background:radial-gradient(circle,rgba(255,249,236,.95),rgba(255,201,74,.35) 62%,transparent 72%);
   animation:spotPulse 2.2s ease-in-out infinite}
 @keyframes spotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-.winner-pair{display:flex;align-items:center;gap:2rem}
-.winner-name{font-weight:800;font-size:1.3rem;margin-top:.5rem}
-.winner-vs{font-family:var(--font-display);font-size:2.6rem;font-weight:900;color:var(--gold)}
 .winner-score{font-size:1.35rem;color:rgba(255,249,236,.92)}
 .winner-score strong{font-family:var(--font-display);font-size:1.9rem;color:var(--gold)}
 .record-panel{padding:1.4rem 1.8rem;display:flex;flex-direction:column;gap:1rem;align-items:center;max-width: 42.5rem;width:94vw}
-.record-q{display:flex;gap:.55rem;align-items:center;font-weight:800;font-size:1.12rem}
-.recorded-note{display:flex;gap:.5rem;align-items:center;font-weight:800;color:var(--pine);font-size:1.1rem}
 .btn-ghost.dark{color:var(--ink);border-color:rgba(51,40,77,.4);background:rgba(51,40,77,.06)}
 .btn-ghost.dark:hover{background:rgba(51,40,77,.13)}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}

@@ -32,6 +32,54 @@
 .vil-sign-board { stroke: transparent; stroke-width: 5; transition: stroke 0.15s; }
 .vil-spot:hover .vil-sign-board, .vil-spot:focus-visible .vil-sign-board { stroke: #ffd257; }
 
+.vil-bar { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; justify-content: center; margin-top: 0.55em; font-size: clamp(0.72rem, min(1.15vw, 2vh), 1.4rem); }
+.vil-bar .vil-hint { margin: 0; font-size: 1em; }
+.vil-title, .vil-bar .vil-hint { animation: vil-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes vil-pop { from { transform: scale(0.86); opacity: 0; } }
+.vil-btn {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 0.4em; padding: 0.3em 0.95em 0.36em; border: 0; border-radius: 0.8em; cursor: pointer;
+  font: 800 1em var(--font-body); color: #33284d; background: #fff9ec; box-shadow: 0 0.22em 0 #cbbfdf;
+}
+.vil-btn svg { width: 1.1em; height: 1.1em; }
+.vil-btn--gold { background: #ffc94a; box-shadow: 0 0.22em 0 #cf8a1c; }
+.vil-btn:active { transform: translateY(0.14em); box-shadow: 0 0.08em 0 #cbbfdf; }
+.vil-btn:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
+
+/* the family on the street */
+.vil-person { transition: transform 0.55s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.4s; outline: none; }
+.vil-person--pick { cursor: pointer; }
+.vil-person-spot { fill: #3a3f78; opacity: 0.28; transition: fill 0.2s, opacity 0.2s; }
+.vil-person-hop { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.25s cubic-bezier(0.3, 1.9, 0.5, 1); }
+.vil-person--pick:hover .vil-person-hop, .vil-person--pick:focus-visible .vil-person-hop { transform: translateY(-9px) scale(1.07); }
+.vil-person--pick:hover .vil-person-spot, .vil-person--pick:focus-visible .vil-person-spot { fill: #ffc94a; opacity: 0.95; }
+.vil-name-bg { fill: #fff9ec; }
+.vil-person--thief .vil-person-spot { fill: #e4475b; opacity: 0.9; }
+.vil-person--owner .vil-person-spot { fill: #ffc94a; opacity: 0.95; }
+.vil-person--thief .vil-name-bg { fill: #e4475b; }
+.vil-scene .vil-person--thief .vil-name { fill: #fff; }
+.vil-person--owner .vil-name-bg { fill: #ffc94a; }
+.vil-scene .vil-role { font-family: var(--font-body); font-weight: 800; font-size: 14px; fill: #fff9ec; stroke: #2b2358; stroke-width: 4px; paint-order: stroke fill; }
+.vil-person--run .vil-person-tag { opacity: 0; }
+.vil-person--run .vil-person-hop { animation: vil-run 0.3s ease-in-out infinite alternate; }
+@keyframes vil-run { from { transform: translateY(0) rotate(-7deg); } 50% { transform: translateY(-13px) rotate(0); } to { transform: translateY(0) rotate(7deg); } }
+
+/* shops while choosing */
+.vil-spot--open .vil-sign-board { animation: vil-invite 1.2s ease-in-out infinite alternate; }
+@keyframes vil-invite { from { stroke: rgba(255, 210, 87, 0); } to { stroke: #ffd257; } }
+.vil-spot--closed .vil-shop-art { filter: saturate(0.35) brightness(0.92); }
+.vil-spot--closed:hover .vil-hop, .vil-spot--closed:focus-visible .vil-hop { transform: none; }
+
+/* tucked behind the snow globe: nothing here can be tabbed to */
+.vil-root--veiled .vil-head, .vil-root--veiled .vil-spot, .vil-root--veiled .vil-person { pointer-events: none; }
+.vil-root--veiled .vil-head { visibility: hidden; }
+
+/* in through the door */
+.vil-scene { transition: transform 0.85s cubic-bezier(0.6, 0, 0.9, 0.5); }
+.vil-root::after { content: ''; position: absolute; inset: 0; background: #17123a; opacity: 0; pointer-events: none; transition: opacity 0.5s ease-in 0.35s; }
+.vil-root--zoom .vil-scene { transform: scale(3.2); }
+.vil-root--zoom::after { opacity: 1; }
+.vil-root--zoom .vil-head, .vil-root--zoom .vil-snow { opacity: 0; transition: opacity 0.3s; }
+
 /* life */
 .vil-bulb { animation: vil-twinkle 1.7s ease-in-out infinite alternate; }
 @keyframes vil-twinkle { from { opacity: 0.5; } to { opacity: 1; } }

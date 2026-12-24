@@ -164,7 +164,7 @@ export default function SingIt({ playerA, playerB, onFinish, onExit }: GameProps
           <Avatar player={playerA} size={56} />
           <div>
             <div className="who">{playerA.name}</div>
-            <div className="role">Challenger</div>
+            <div className="role">Thief</div>
             {pips(scoreA)}
           </div>
           <div className="pts">{scoreA}</div>
@@ -173,7 +173,7 @@ export default function SingIt({ playerA, playerB, onFinish, onExit }: GameProps
           <Avatar player={playerB} size={56} />
           <div>
             <div className="who">{playerB.name}</div>
-            <div className="role">Defender</div>
+            <div className="role">Gift owner</div>
             {pips(scoreB)}
           </div>
           <div className="pts">{scoreB}</div>
@@ -186,7 +186,7 @@ export default function SingIt({ playerA, playerB, onFinish, onExit }: GameProps
             <div className="eyebrow">{naturalEnd ? 'We have a winner' : 'Final score'}</div>
             <h3>
               {scoreA === scoreB
-                ? "It's a tie!"
+                ? `A tie! ${playerB.name} keeps the gift.`
                 : `${scoreA > scoreB ? playerA.name : playerB.name} wins Sing It!`}
             </h3>
             <div className="gb-final-score">

@@ -1,3 +1,4 @@
+import { forwardRef, type KeyboardEvent } from 'react';
 import type { AvatarArt, Player } from '../../types';
 import { AvatarBun, AvatarHead } from '../Avatar';
 
@@ -58,18 +59,39 @@ export function FullBody({ player, wave = false }: { player: Player; wave?: bool
   );
 }
 
+export type Pose = { x: number; y: number; s: number; faded?: boolean };
+export type Role = 'thief' | 'owner';
+
 /** A small full-body townsperson. Origin is the ground between their boots. */
-export default function Villager({ player, x, y, index }: { player: Player; x: number; y: number; index: number }) {
+const Villager = forwardRef<SVGGElement, {
+  player: Player; index: number; pose: Pose; dim: number; role: Role | null; running: boolean; action?: string; onPick?: () => void;
+}>(function Villager({ player, index, pose, dim, role, running, action, onPick }, ref) {
   const label = Math.max(56, player.name.length * 10.5 + 20);
   const wave = index % 3 === 1;
+  const pick = onPick && {
+    role: 'button', tabIndex: 0, onClick: onPick,
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      onPick();
+    },
+  };
   return (
-    <g transform={`translate(${x} ${y})`} role="img" aria-label={player.name}>
-      <ellipse cx="0" cy="0" rx="34" ry="9" fill="#3A3F78" opacity="0.28" />
-      <g transform="scale(0.88)"><g className="vil-bob" style={{ animationDelay: `${index * -0.43}s` }}>
+    <g ref={ref} role="img" {...pick} aria-label={action ?? player.name}
+      className={`vil-person${onPick ? ' vil-person--pick' : ''}${role ? ` vil-person--${role}` : ''}${running ? ' vil-person--run' : ''}`}
+      style={{ transform: `translate(${pose.x}px, ${pose.y}px) scale(${pose.s})`, opacity: pose.faded ? dim : 1 }}>
+      <rect x="-38" y="-132" width="76" height="162" fill="transparent" />
+      <ellipse className="vil-person-spot" cx="0" cy="0" rx="34" ry="9" />
+      <g className="vil-person-hop"><g transform="scale(0.88)"><g className="vil-bob" style={{ animationDelay: `${index * -0.43}s` }}>
         <Figure player={player} wave={wave} />
-      </g></g>
-      <rect x={-label / 2} y="5" width={label} height="23" rx="11.5" fill="#FFF9EC" />
-      <text x="0" y="22" textAnchor="middle" className="vil-name">{player.name}</text>
+      </g></g></g>
+      <g className="vil-person-tag">
+        <rect x={-label / 2} y="5" width={label} height="23" rx="11.5" className="vil-name-bg" />
+        <text x="0" y="22" textAnchor="middle" className="vil-name">{player.name}</text>
+        {role && <text x="0" y="44" textAnchor="middle" className="vil-role">{role === 'thief' ? 'Thief' : 'Gift owner'}</text>}
+      </g>
     </g>
   );
-}
+});
+
+export default Villager;

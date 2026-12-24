@@ -279,10 +279,10 @@ export default function HallOfFame({
               {award.bestChallenger.length > 0 && (
                 <article className="hof-award">
                   <div className="hof-award-icon"><Swords size={26} /></div>
-                  <p className="eyebrow">The Most Feared Challenger</p>
+                  <p className="eyebrow">The Master Thief</p>
                   {awardWinners(award.bestChallenger, 72)}
                   <p className="hof-award-value">
-                    {plural(award.bestChallenger[0].challengerWins, 'challenger win')}
+                    {plural(award.bestChallenger[0].challengerWins, 'successful steal')}
                   </p>
                 </article>
               )}
@@ -400,7 +400,7 @@ export default function HallOfFame({
                             <Avatar player={challenger} size={44} />
                             <span className="hof-duel-name">
                               {challenger.name}
-                              <small>Challenger</small>
+                              <small>Thief</small>
                             </span>
                           </span>
                           <span className="hof-duel-score">
@@ -409,7 +409,7 @@ export default function HallOfFame({
                           <span className="hof-duel-side hof-duel-side-right">
                             <span className="hof-duel-name">
                               {defender.name}
-                              <small>Defender</small>
+                              <small>Gift owner</small>
                             </span>
                             <Avatar player={defender} size={44} />
                           </span>
@@ -460,8 +460,8 @@ export default function HallOfFame({
                                 setDraft({ ...draft, winner: e.target.value as WinnerChoice })
                               }
                             >
-                              <option value="challenger">{challenger.name} (challenger)</option>
-                              <option value="defender">{defender.name} (defender)</option>
+                              <option value="challenger">{challenger.name} (thief)</option>
+                              <option value="defender">{defender.name} (gift owner)</option>
                               <option value="tie">Tie</option>
                             </select>
                           </label>

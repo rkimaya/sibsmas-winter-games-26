@@ -8,11 +8,11 @@ import '../../styles/games-b.css';
 
 // Trivia Showdown — North Pole Quiz Club.
 // Host picks category + question count, reads each question aloud, reveals
-// the answer, then marks who got it. One point per question. A tie at the
-// end can go to sudden death or finish as a tie — host's choice.
+// the answer, then marks who got it. One point per question. A tie goes
+// to the gift owner.
 
 type CategoryChoice = TriviaCategory | 'mixed';
-type Phase = 'setup' | 'playing' | 'tie-choice' | 'confirm';
+type Phase = 'setup' | 'playing' | 'confirm';
 
 const CATEGORY_LABELS: Record<CategoryChoice, string> = {
   general: 'General',
@@ -38,13 +38,10 @@ function poolFor(choice: CategoryChoice): TriviaQuestion[] {
 export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: GameProps) {
   const [phase, setPhase] = useState<Phase>('setup');
   const [category, setCategory] = useState<CategoryChoice>('mixed');
-  const [count, setCount] = useState<5 | 7 | 10>(7);
+  const [count, setCount] = useState<5 | 7 | 10>(5);
 
   const [queue, setQueue] = useState<TriviaQuestion[]>([]);
-  const [spare, setSpare] = useState<TriviaQuestion[]>([]); // for sudden death
   const [index, setIndex] = useState(0);
-  const [suddenDeath, setSuddenDeath] = useState(false);
-  const [sdRound, setSdRound] = useState(0);
 
   const [scoreA, setScoreA] = useState(0);
   const [scoreB, setScoreB] = useState(0);
@@ -58,12 +55,9 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
   const start = () => {
     const shuffled = shuffle(poolFor(category));
     setQueue(shuffled.slice(0, count));
-    setSpare(shuffled.slice(count));
     setIndex(0);
     setScoreA(0);
     setScoreB(0);
-    setSuddenDeath(false);
-    setSdRound(0);
     setPicked(null);
     setRevealed(false);
     setMarked(null);
@@ -85,52 +79,14 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
   };
 
   const next = () => {
-    if (suddenDeath) {
-      // Someone scored in sudden death: they win on the spot.
-      if (marked === 'A' || marked === 'B') {
-        setPhase('confirm');
-        return;
-      }
-      // Nobody got it: another sudden-death question.
-      drawSuddenDeath();
-      return;
-    }
-    if (!isLast) {
-      setIndex((i) => i + 1);
-      setPicked(null);
-      setRevealed(false);
-      setMarked(null);
-      return;
-    }
-    // End of the scheduled questions.
-    if (scoreA === scoreB) {
-      setPhase('tie-choice');
-    } else {
+    if (isLast) {
       setPhase('confirm');
+      return;
     }
-  };
-
-  const drawSuddenDeath = () => {
-    let nextSpare = spare;
-    if (nextSpare.length === 0) {
-      // Ran through the whole pool: reshuffle, avoiding the current question.
-      nextSpare = shuffle(poolFor(category)).filter((q) => q.id !== question?.id);
-    }
-    const [head, ...rest] = nextSpare;
-    setQueue([head]);
-    setSpare(rest);
-    setIndex(0);
-    setSdRound((r) => r + 1);
+    setIndex((i) => i + 1);
     setPicked(null);
     setRevealed(false);
     setMarked(null);
-    setPhase('playing');
-  };
-
-  const startSuddenDeath = () => {
-    setSuddenDeath(true);
-    setSdRound(0);
-    drawSuddenDeath();
   };
 
   const announce = () => {
@@ -144,9 +100,9 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
   };
 
   const progressPct = useMemo(() => {
-    if (suddenDeath || queue.length === 0) return 100;
+    if (queue.length === 0) return 100;
     return Math.round(((index + (marked !== null ? 1 : 0)) / queue.length) * 100);
-  }, [suddenDeath, queue.length, index, marked]);
+  }, [queue.length, index, marked]);
 
   const optionClass = (i: number) => {
     if (!question?.options) return 'gb-option';
@@ -172,7 +128,7 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
           <Avatar player={playerA} size={56} />
           <div>
             <div className="who">{playerA.name}</div>
-            <div className="role">Challenger</div>
+            <div className="role">Thief</div>
           </div>
           <div className="pts">{scoreA}</div>
         </div>
@@ -180,7 +136,7 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
           <Avatar player={playerB} size={56} />
           <div>
             <div className="who">{playerB.name}</div>
-            <div className="role">Defender</div>
+            <div className="role">Gift owner</div>
           </div>
           <div className="pts">{scoreB}</div>
         </div>
@@ -208,7 +164,7 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
             </div>
             <p className="gb-note" style={{ color: 'var(--ink)' }}>
               One point per question. The host reads each question aloud, reveals the answer,
-              then marks who got it. Tied at the end? Sudden death decides it.
+              then marks who got it. Tied at the end? The gift stays with {playerB.name}.
             </p>
             <button className="btn btn-gold btn-big" onClick={start}>
               <BookOpen size={24} /> Start the Showdown
@@ -219,20 +175,14 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
 
       {phase === 'playing' && question && (
         <div className="game-stage">
-          {suddenDeath ? (
-            <div className="gb-sudden">Sudden Death{sdRound > 1 ? ` — Round ${sdRound}` : ''}</div>
-          ) : (
-            <>
-              <div className="round-label">
-                Question {index + 1} of {queue.length} &middot;{' '}
-                {question.category === 'christmas' ? 'Christmas' : 'General'} &middot;{' '}
-                {question.difficulty}
-              </div>
-              <div className="gb-progress" aria-hidden="true">
-                <div className="gb-progress-fill" style={{ width: `${progressPct}%` }} />
-              </div>
-            </>
-          )}
+          <div className="round-label">
+            Question {index + 1} of {queue.length} &middot;{' '}
+            {question.category === 'christmas' ? 'Christmas' : 'General'} &middot;{' '}
+            {question.difficulty}
+          </div>
+          <div className="gb-progress" aria-hidden="true">
+            <div className="gb-progress-fill" style={{ width: `${progressPct}%` }} />
+          </div>
 
           <div className="panel gb-qcard">
             <p className="gb-qtext">{question.question}</p>
@@ -287,36 +237,10 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
             </div>
           ) : (
             <button className="btn btn-gold btn-big" onClick={next}>
-              {suddenDeath
-                ? marked === 'none'
-                  ? 'Next Sudden-Death Question'
-                  : 'See the Result'
-                : isLast
-                  ? 'See the Result'
-                  : 'Next Question'}{' '}
+              {isLast ? 'See the Result' : 'Next Question'}{' '}
               <ArrowRight size={24} />
             </button>
           )}
-        </div>
-      )}
-
-      {phase === 'tie-choice' && (
-        <div className="game-stage">
-          <div className="panel gb-confirm">
-            <div className="eyebrow">Dead even</div>
-            <h3>
-              Tied {scoreA} to {scoreB}!
-            </h3>
-            <p className="gb-note" style={{ color: 'var(--ink)' }}>
-              Settle it with sudden death — first to answer one correctly wins — or call it a tie.
-            </p>
-            <button className="btn btn-oxblood btn-big" onClick={startSuddenDeath}>
-              Sudden Death
-            </button>
-            <button className="btn btn-ghost" onClick={() => setPhase('confirm')} style={{ color: 'var(--ink)', borderColor: 'rgba(42,33,24,.4)' }}>
-              Finish as a Tie
-            </button>
-          </div>
         </div>
       )}
 
@@ -326,7 +250,7 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
             <div className="eyebrow">Final score</div>
             <h3>
               {scoreA === scoreB
-                ? "It's a tie!"
+                ? `A tie! ${playerB.name} keeps the gift.`
                 : `${scoreA > scoreB ? playerA.name : playerB.name} wins Trivia Showdown!`}
             </h3>
             <div className="gb-final-score">
@@ -345,11 +269,6 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
             <button className="btn btn-gold btn-big" onClick={announce}>
               <Trophy size={24} /> Announce Winner
             </button>
-            {scoreA === scoreB && (
-              <button className="btn btn-ghost" onClick={() => setPhase('tie-choice')} style={{ color: 'var(--ink)', borderColor: 'rgba(42,33,24,.4)' }}>
-                Actually, Sudden Death
-              </button>
-            )}
           </div>
         </div>
       )}

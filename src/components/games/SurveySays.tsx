@@ -70,6 +70,9 @@ function phraseMatches(guess: string, candidate: string): boolean {
 
 type Phase = 'playing' | 'confirm';
 
+/** A duel is this many boards; the host can always play one more. */
+const DUEL_QUESTIONS = 2;
+
 export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameProps) {
   const [scoreA, setScoreA] = useState(0);
   const [scoreB, setScoreB] = useState(0);
@@ -226,7 +229,7 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
           <Avatar player={playerA} size={56} />
           <div>
             <div className="who">{playerA.name}</div>
-            <div className="role">Challenger</div>
+            <div className="role">Thief</div>
           </div>
           <div className="pts">{scoreA}</div>
         </div>
@@ -234,7 +237,7 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
           <Avatar player={playerB} size={56} />
           <div>
             <div className="who">{playerB.name}</div>
-            <div className="role">Defender</div>
+            <div className="role">Gift owner</div>
           </div>
           <div className="pts">{scoreB}</div>
         </div>
@@ -246,7 +249,7 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
             <div className="eyebrow">Final score</div>
             <h3>
               {scoreA === scoreB
-                ? "It's a tie!"
+                ? `A tie! ${playerB.name} keeps the gift.`
                 : `${scoreA > scoreB ? playerA.name : playerB.name} wins Survey Says!`}
             </h3>
             <div className="gb-final-score">
@@ -273,7 +276,7 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
       ) : (
         <div className="game-stage">
           <div className="round-label">
-            Question {questionsPlayed} &middot; {remainingPoints} points still on the board
+            Question {questionsPlayed}{questionsPlayed <= DUEL_QUESTIONS ? ` of ${DUEL_QUESTIONS}` : ''} &middot; {remainingPoints} points still on the board
           </div>
 
           <div className="gb-question">
@@ -372,8 +375,8 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
             <button className="btn btn-ghost btn-small" onClick={revealAll} disabled={allRevealed}>
               <Eye size={16} /> Reveal All
             </button>
-            <button className="btn btn-pine btn-small" onClick={nextQuestion}>
-              Next Question <ArrowRight size={16} />
+            <button className={`btn btn-small ${questionsPlayed < DUEL_QUESTIONS ? 'btn-pine' : 'btn-ghost'}`} onClick={nextQuestion}>
+              {questionsPlayed < DUEL_QUESTIONS ? 'Next Question' : 'One More Question'} <ArrowRight size={16} />
             </button>
             <span className="gb-spacer" />
             <button className="btn btn-gold btn-small" onClick={() => setPhase('confirm')}>

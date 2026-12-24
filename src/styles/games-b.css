@@ -143,5 +143,3 @@ button.gb-slot:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,
 .gb-answer-reveal .gb-answer-text{font-family:var(--font-display);font-size:clamp(1.9rem,4vw,2.8rem);font-weight:900;color:#CDEBD4}
 .gb-progress{width:min(61.25rem,96vw);height:14px;border-radius:999px;background:rgba(255,249,236,.14);overflow:hidden}
 .gb-progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),#FFE08A);border-radius:999px;transition:width .4s ease}
-.gb-sudden{font-family:var(--font-display);font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:900;color:#F0A6B2;
-  letter-spacing:.06em;text-transform:uppercase;text-align:center}

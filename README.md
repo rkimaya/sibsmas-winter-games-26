@@ -3,7 +3,7 @@
 A Christmas game-show experience for a family white elephant gift exchange.
 The host runs it from a laptop (mirror to a TV if you like); competitors play
 verbally. Six illustrated buildings in a Winter Wonderland village, each a
-different mini-game, with a snow-globe matchup reveal before every duel and a
+different mini-game. Whoever is being stolen from picks the challenge, with a
 Hall of Fame awards screen at the end of the night.
 
 ## Quick start (play tonight, no install)
@@ -81,11 +81,15 @@ Highest Win Rate award. Persisted in localStorage.
 
 ## How a duel flows
 
-Village → click a building → game room intro → pick Challenger +
-Defender/Gift Owner → snow globe shakes and reveals the matchup →
-play (host controls scoring, timers, reveals) → winner announcement →
-optionally note whether the gift changed hands → **Record This Duel**
-(saved once; duplicates prevented) → back to the village.
+1. On the village street, tap the **thief**, then the **gift owner**.
+2. The gift owner picks a shop, or taps **Surprise us** and lets the snow
+   globe choose. Shops they already defended with tonight are **snowed in**
+   (the host can dig one out). Once all six are used, they all thaw.
+3. The pair race into the shop and play. The host controls scoring, timers
+   and reveals.
+4. If the thief wins, the gift is stolen. If the owner wins, **or it's a
+   tie**, it stays. The host can correct this, then **Save & back to the
+   village**. Discarded duels don't count and don't snow in the shop.
 
 ## End of night
 

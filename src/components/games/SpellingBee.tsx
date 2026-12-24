@@ -13,7 +13,6 @@ interface Turn {
   word: SpellingWord;
   difficulty: Difficulty;
   round: number; // 1-based paired round
-  suddenDeath: boolean;
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -30,9 +29,9 @@ const DIFF_LABELS: Record<DifficultyChoice, string> = {
 };
 
 export default function SpellingBee({ playerA, playerB, onFinish, onExit }: GameProps) {
-  const [phase, setPhase] = useState<'setup' | 'play' | 'tie' | 'confirm'>('setup');
+  const [phase, setPhase] = useState<'setup' | 'play' | 'confirm'>('setup');
   const [choice, setChoice] = useState<DifficultyChoice>('mixed');
-  const [roundsPerPlayer, setRoundsPerPlayer] = useState(3);
+  const [roundsPerPlayer, setRoundsPerPlayer] = useState(2);
   const [queue, setQueue] = useState<Turn[]>([]);
   const [turnIdx, setTurnIdx] = useState(0);
   const [scoreA, setScoreA] = useState(0);
@@ -43,7 +42,6 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
   const [showPos, setShowPos] = useState(false);
   const [showSentence, setShowSentence] = useState(false);
   const [feedback, setFeedback] = useState('');
-  const [usedWords, setUsedWords] = useState<Set<string>>(new Set());
 
   // 30s timer
   const [secondsLeft, setSecondsLeft] = useState(30);
@@ -53,7 +51,6 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
   const turn = queue[turnIdx];
   const currentPlayer = turn?.who === 'A' ? playerA : playerB;
   const winnerName = scoreA === scoreB ? null : scoreA > scoreB ? playerA.name : playerB.name;
-  const inSuddenDeath = !!turn?.suddenDeath;
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -79,7 +76,7 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
   };
 
   /** Build one balanced pair: both players, same difficulty, unused words. */
-  const makePair = (round: number, suddenDeath: boolean, used: Set<string>): Turn[] => {
+  const makePair = (round: number, used: Set<string>): Turn[] => {
     const diff: Difficulty = choice === 'mixed'
       ? (['easy', 'medium', 'hard'] as Difficulty[])[(round - 1) % 3]
       : choice;
@@ -88,8 +85,8 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
     const [wA, wB] = pool;
     used.add(wA.word); used.add(wB.word);
     return [
-      { who: 'A', word: wA, difficulty: diff, round, suddenDeath },
-      { who: 'B', word: wB, difficulty: diff, round, suddenDeath },
+      { who: 'A', word: wA, difficulty: diff, round },
+      { who: 'B', word: wB, difficulty: diff, round },
     ];
   };
 
@@ -97,8 +94,7 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
     const used = new Set<string>();
     const turns: Turn[] = [];
     // Mixed: cycle difficulties evenly across rounds for fairness.
-    for (let r = 1; r <= roundsPerPlayer; r++) turns.push(...makePair(r, false, used));
-    setUsedWords(used);
+    for (let r = 1; r <= roundsPerPlayer; r++) turns.push(...makePair(r, used));
     setQueue(turns);
     setTurnIdx(0); setScoreA(0); setScoreB(0);
     setJudged(null); setFeedback('');
@@ -129,23 +125,9 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
     resetTimer();
     if (turnIdx + 1 < queue.length) {
       setTurnIdx(turnIdx + 1);
-    } else if (scoreA === scoreB) {
-      setPhase('tie');
     } else {
       setPhase('confirm');
     }
-  };
-
-  const suddenDeath = () => {
-    const used = new Set(usedWords);
-    const pair = makePair((turn?.round ?? roundsPerPlayer) + 1, true, used);
-    setUsedWords(used);
-    setQueue((q) => [...q, ...pair]);
-    setTurnIdx(queue.length);
-    setJudged(null); setFeedback('Sudden death — next point advantage wins!');
-    setHostVisible(true); setShowDef(false); setShowPos(false); setShowSentence(false);
-    resetTimer();
-    setPhase('play');
   };
 
   return (
@@ -158,12 +140,12 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
       <div className="scorebar">
         <div className={`score-card${scoreA > scoreB ? ' leading' : ''}`}>
           <Avatar player={playerA} size={54} />
-          <div><div className="who">{playerA.name}</div><div className="role">Challenger</div></div>
+          <div><div className="who">{playerA.name}</div><div className="role">Thief</div></div>
           <div className="pts"><span key={scoreA} className="ga-pop">{scoreA}</span></div>
         </div>
         <div className={`score-card right${scoreB > scoreA ? ' leading' : ''}`}>
           <Avatar player={playerB} size={54} />
-          <div><div className="who">{playerB.name}</div><div className="role">Defender</div></div>
+          <div><div className="who">{playerB.name}</div><div className="role">Gift owner</div></div>
           <div className="pts"><span key={scoreB} className="ga-pop">{scoreB}</span></div>
         </div>
       </div>
@@ -190,7 +172,7 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
             <div className="ga-setup-group">
               <div className="ga-setup-label" style={{ color: 'var(--pine)' }}>Words per player</div>
               <div className="ga-chips">
-                {[3, 5].map((n) => (
+                {[2, 3, 5].map((n) => (
                   <button key={n} type="button" className={`ga-chip${roundsPerPlayer === n ? ' on' : ''}`}
                     onClick={() => setRoundsPerPlayer(n)}>{n}</button>
                 ))}
@@ -205,7 +187,7 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
         {phase === 'play' && turn && (
           <>
             <div className="round-label">
-              {inSuddenDeath ? 'Sudden Death' : `Round ${turn.round} of ${roundsPerPlayer}`} · {DIFF_LABELS[turn.difficulty]} word
+              Round {turn.round} of {roundsPerPlayer} · {DIFF_LABELS[turn.difficulty]} word
             </div>
 
             <section className="ga-board ga-rise" key={turnIdx}>
@@ -286,28 +268,10 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
           </>
         )}
 
-        {phase === 'tie' && (
-          <section className="panel ga-confirm ga-rise">
-            <div className="eyebrow" style={{ color: 'var(--pine)' }}>All Tied Up</div>
-            <h3>{scoreA} — {scoreB}. One more pair?</h3>
-            <p style={{ fontSize: '1.1rem', lineHeight: 1.5 }}>
-              Sudden death: each player spells one more word of the same difficulty.
-              Repeat until someone leads — or call it a tie right here.
-            </p>
-            <div className="host-row" style={{ marginTop: '1.3rem' }}>
-              <button type="button" className="btn btn-pine btn-big" onClick={suddenDeath}>Sudden Death</button>
-              <button type="button" className="btn btn-ghost" style={{ color: 'var(--ink)', borderColor: 'rgba(42,33,24,.4)' }}
-                onClick={() => setPhase('confirm')}>
-                Finish as a Tie
-              </button>
-            </div>
-          </section>
-        )}
-
         {phase === 'confirm' && (
           <section className="panel ga-confirm ga-rise">
             <div className="eyebrow" style={{ color: 'var(--pine)' }}>Final Score</div>
-            <h3>{winnerName ? `${winnerName} spells victory!` : 'A perfectly spelled tie!'}</h3>
+            <h3>{winnerName ? `${winnerName} spells victory!` : `A tie! ${playerB.name} keeps the gift.`}</h3>
             <div className="ga-final-score">
               <div className="ga-final-side">
                 <Avatar player={playerA} size={72} />
