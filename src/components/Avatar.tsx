@@ -203,6 +203,13 @@ export default function Avatar({ player, size = 96 }: { player: Player; size?: n
   const bgId = `av-bg-${uid}`;
 
   if (player.avatar) {
+    const { art } = player;
+    const pct = (n: number) => `${(n / art!.face.size) * 100}%`;
+    const crop = art && {
+      width: pct(art.width),
+      left: pct(art.face.size / 2 - art.face.x),
+      top: pct(art.face.size / 2 - art.face.y),
+    };
     return (
       <div
         className="av-root av-root--img"
@@ -210,7 +217,7 @@ export default function Avatar({ player, size = 96 }: { player: Player; size?: n
         role="img"
         aria-label={player.name}
       >
-        <img className="av-img" src={player.avatar} alt={player.name} draggable={false} />
+        <img className="av-img" style={crop} src={player.avatar} alt={player.name} draggable={false} />
       </div>
     );
   }

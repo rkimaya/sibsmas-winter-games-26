@@ -1,10 +1,18 @@
-import type { Player } from '../../types';
+import type { AvatarArt, Player } from '../../types';
 import { AvatarBun, AvatarHead } from '../Avatar';
+
+/** Full-body art, scaled by the person's height so everyone matches on the street. */
+function ArtFigure({ src, art }: { src: string; art: AvatarArt }) {
+  const s = 140 / (art.bottom - art.top);
+  return <image href={src} x={-art.feetX * s} y={3 - art.bottom * s} width={art.width * s} height={art.height * s} />;
+}
 
 function Figure({ player, wave }: { player: Player; wave: boolean }) {
   return (
     <>
-        {player.avatar ? (
+        {player.avatar && player.art ? (
+          <ArtFigure src={player.avatar} art={player.art} />
+        ) : player.avatar ? (
           <image href={player.avatar} x="-36" y="-136" width="72" height="138" preserveAspectRatio="xMidYMax meet" />
         ) : (
           <g transform="translate(-49.2 -137) scale(0.82)">

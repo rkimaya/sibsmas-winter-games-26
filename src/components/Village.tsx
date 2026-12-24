@@ -70,7 +70,7 @@ export default function Village({ onSelect, onHallOfFame, duelCount }: {
   const cast = PLAYERS.map((player, i) => ({
     player, index: i,
     x: 800 + (i - (PLAYERS.length - 1) / 2) * step,
-    y: i % 2 ? 836 : 868,
+    y: i % 2 ? 846 : 870,
   })).sort((a, b) => a.y - b.y);
 
   return (

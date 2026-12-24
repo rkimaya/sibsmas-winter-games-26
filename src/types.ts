@@ -11,6 +11,20 @@ export interface Player {
   /** Optional path to a custom caricature image, e.g. "avatars/mom.png" in /public.
       When set, it replaces the built-in illustrated avatar everywhere. */
   avatar?: string;
+  /** Where the person is inside a full-body avatar image, in image pixels. */
+  art?: AvatarArt;
+}
+
+export interface AvatarArt {
+  width: number;
+  height: number;
+  /** top of the head or hat (antlers may poke above), and the soles of the shoes */
+  top: number;
+  bottom: number;
+  /** middle of the stance, so they stand centered on their shadow */
+  feetX: number;
+  /** circle around the face, for round portraits */
+  face: { x: number; y: number; size: number };
 }
 
 export interface DuelRecord {
