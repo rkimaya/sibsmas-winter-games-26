@@ -113,3 +113,5 @@ local storage in your browser.
 - Data lives in one browser's localStorage — use the same laptop/browser
   all night, and export JSON/CSV if you want a keepsake copy.
 - Designed for 16:9 laptop/TV; basic responsive layout on smaller screens.
+
+Live at https://rkimaya.github.io/sibsmas-winter-games-26/
