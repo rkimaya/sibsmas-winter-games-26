@@ -66,6 +66,27 @@ export function saveSettings(s: Settings): void {
   }
 }
 
+type AskedDeck = 'trivia' | 'logo';
+const askedKey = (deck: AskedDeck) => `sibsmas.${deck}.asked.v1`;
+
+/** Ids of questions already asked at this event. */
+export function loadAsked(deck: AskedDeck): string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(askedKey(deck)) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveAsked(deck: AskedDeck, ids: string[]): void {
+  try {
+    localStorage.setItem(askedKey(deck), JSON.stringify(ids));
+  } catch {
+    /* ignore */
+  }
+}
+
 export function exportDuelsJSON(duels: DuelRecord[]): string {
   return JSON.stringify(duels, null, 2);
 }

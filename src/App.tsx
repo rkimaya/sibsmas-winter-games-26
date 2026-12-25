@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Volume2, VolumeX, Home, Trophy, Settings as SettingsIcon, Check, Sparkles, ArrowLeft, Play, Trash2 } from 'lucide-react';
+import { Volume2, VolumeX, Home, Trophy, Settings as SettingsIcon, Check, Sparkles, ArrowLeft, Play, Trash2, ClipboardList } from 'lucide-react';
 import type { DuelRecord, GameId, GameResult, Player, Settings } from './types';
 import { PLAYERS } from './config/players';
 import { GAMES, gameById } from './config/games';
-import { loadDuels, saveDuels, loadSettings, saveSettings } from './lib/storage';
+import { loadDuels, saveDuels, loadSettings, saveAsked, saveSettings } from './lib/storage';
 import { snowedInShops } from './lib/snow';
 import { setMuted, playFanfare, playChime } from './lib/sound';
 import Village from './components/Village';
@@ -13,6 +13,7 @@ import Room from './components/village/Room';
 import { ShopPortrait } from './components/village/Shops';
 import { FullBody } from './components/village/Villager';
 import HallOfFame from './components/HallOfFame';
+import HostPanel from './components/HostPanel';
 import LogoShowdown from './components/games/LogoShowdown';
 import SpellingBee from './components/games/SpellingBee';
 import GuessPrice from './components/games/GuessPrice';
@@ -42,7 +43,14 @@ export default function App() {
   const [duels, setDuels] = useState<DuelRecord[]>(() => loadDuels());
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
   const [showSettings, setShowSettings] = useState(false);
+  /** also opens by itself at `#host`, for the host's phone */
+  const [showHost, setShowHost] = useState(() => window.location.hash === '#host');
 
+  useEffect(() => {
+    const onHash = () => { if (window.location.hash === '#host') setShowHost(true); };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   useEffect(() => { saveDuels(duels); }, [duels]);
   useEffect(() => { saveSettings(settings); setMuted(settings.muted); }, [settings]);
 
@@ -95,6 +103,16 @@ export default function App() {
     goVillage();
   };
 
+  const openHost = () => {
+    const playing = screen === 'intro' || screen === 'game';
+    if (playing && !window.confirm('The host panel shows every answer on this screen. Open it?')) return;
+    setShowHost(true);
+  };
+  const closeHost = () => {
+    if (window.location.hash === '#host') window.history.replaceState(null, '', window.location.pathname);
+    setShowHost(false);
+  };
+
   const onStreet = screen === 'village' || screen === 'globe';
 
   const GameComponent = {
@@ -118,10 +136,15 @@ export default function App() {
           onClick={() => setSettings((s) => ({ ...s, muted: !s.muted }))}>
           {settings.muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
         </button>
+        <button className="tool-btn" aria-label="Host panel" title="Host panel (shows all answers)" onClick={openHost}>
+          <ClipboardList size={16} />
+        </button>
         <button className="tool-btn" aria-label="Settings" onClick={() => setShowSettings((v) => !v)}>
           <SettingsIcon size={16} />
         </button>
       </div>
+
+      {showHost && <HostPanel initial={onStreet || screen === 'hall' ? 'trivia' : gameId} onClose={closeHost} />}
 
       {showSettings && (
         <div className="settings-pop panel">
@@ -238,7 +261,7 @@ export default function App() {
           onBack={() => goVillage()}
           onUpdateDuel={(d) => setDuels((all) => all.map((x) => (x.id === d.id ? d : x)))}
           onDeleteDuel={(id) => setDuels((all) => all.filter((x) => x.id !== id).map((x, i) => ({ ...x, sequence: i + 1 })))}
-          onResetEvent={() => setDuels([])} />
+          onResetEvent={() => { setDuels([]); saveAsked('trivia', []); saveAsked('logo', []); }} />
       )}
     </div>
   );

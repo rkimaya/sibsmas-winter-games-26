@@ -1,14 +1,18 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, Eye, Trophy } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { BookOpen, Trophy, Undo2 } from 'lucide-react';
 import type { GameProps } from '../../types';
 import Avatar from '../Avatar';
-import { playBell, playBuzzer } from '../../lib/sound';
+import { BuzzIn, Settled } from './Buzz';
+import { playBell, playBuzzer, playClick } from '../../lib/sound';
+import { QUIZ_MAX, QUIZ_TARGET, drawQuestion, quizOver, scoreOf, type Points, type Side } from '../../lib/quiz';
+import { loadAsked, saveAsked } from '../../lib/storage';
 import { TRIVIA_QUESTIONS, type TriviaCategory, type TriviaQuestion } from '../../data/trivia';
 import '../../styles/games-b.css';
 
 // Trivia Showdown — North Pole Quiz Club.
-// Host picks category + question count, reads each question aloud, reveals
-// the answer, then marks who got it. One point per question. A tie goes
+// Players shout their own name to buzz in and the host taps who was first.
+// They get one guess, and the game marks it; a miss gives the other player one
+// guess at what's left. First to three, five questions at most, and a tie goes
 // to the gift owner.
 
 type CategoryChoice = TriviaCategory | 'mixed';
@@ -20,73 +24,68 @@ const CATEGORY_LABELS: Record<CategoryChoice, string> = {
   mixed: 'Mixed',
 };
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function poolFor(choice: CategoryChoice): TriviaQuestion[] {
-  return choice === 'mixed'
-    ? [...TRIVIA_QUESTIONS]
-    : TRIVIA_QUESTIONS.filter((q) => q.category === choice);
-}
-
 export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: GameProps) {
   const [phase, setPhase] = useState<Phase>('setup');
   const [category, setCategory] = useState<CategoryChoice>('mixed');
-  const [count, setCount] = useState<5 | 7 | 10>(5);
+  const [question, setQuestion] = useState<TriviaQuestion | null>(null);
+  /** one entry per finished question; the scores are counted from it */
+  const [points, setPoints] = useState<Points>([]);
+  const [answering, setAnswering] = useState<Side | null>(null);
+  const [misses, setMisses] = useState<number[]>([]);
+  const [done, setDone] = useState(false);
+  const thisDuel = useRef<string[]>([]);
 
-  const [queue, setQueue] = useState<TriviaQuestion[]>([]);
-  const [index, setIndex] = useState(0);
+  const scoreA = scoreOf(points, 'A');
+  const scoreB = scoreOf(points, 'B');
+  const last = points[points.length - 1] ?? null;
+  const nameOf = (side: Side) => (side === 'A' ? playerA.name : playerB.name);
 
-  const [scoreA, setScoreA] = useState(0);
-  const [scoreB, setScoreB] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [revealed, setRevealed] = useState(false);
-  const [marked, setMarked] = useState<'A' | 'B' | 'none' | null>(null);
-
-  const question: TriviaQuestion | undefined = queue[index];
-  const isLast = index >= queue.length - 1;
+  const ask = () => {
+    const pool = TRIVIA_QUESTIONS.filter((q) => category === 'mixed' || q.category === category);
+    const drawn = drawQuestion(pool, loadAsked('trivia'), thisDuel.current);
+    saveAsked('trivia', drawn.asked);
+    thisDuel.current.push(drawn.question.id);
+    setQuestion(drawn.question);
+    setAnswering(null);
+    setMisses([]);
+    setDone(false);
+  };
 
   const start = () => {
-    const shuffled = shuffle(poolFor(category));
-    setQueue(shuffled.slice(0, count));
-    setIndex(0);
-    setScoreA(0);
-    setScoreB(0);
-    setPicked(null);
-    setRevealed(false);
-    setMarked(null);
+    ask();
     setPhase('playing');
   };
 
-  const mark = (who: 'A' | 'B' | 'none') => {
-    if (marked !== null) return;
-    setMarked(who);
-    if (who === 'A') {
-      setScoreA((s) => s + 1);
-      playBell();
-    } else if (who === 'B') {
-      setScoreB((s) => s + 1);
-      playBell();
-    } else {
+  const buzz = (side: Side) => {
+    playClick();
+    setAnswering(side);
+  };
+
+  const settle = (winner: Side | null) => {
+    setPoints((p) => [...p, winner]);
+    setAnswering(null);
+    setDone(true);
+    if (winner) playBell();
+    else playBuzzer();
+  };
+
+  const guess = (i: number) => {
+    if (!question || !answering) return;
+    if (i === question.correct) {
+      settle(answering);
+      return;
+    }
+    setMisses((m) => [...m, i]);
+    if (misses.length) settle(null);
+    else {
       playBuzzer();
+      setAnswering(answering === 'A' ? 'B' : 'A');
     }
   };
 
   const next = () => {
-    if (isLast) {
-      setPhase('confirm');
-      return;
-    }
-    setIndex((i) => i + 1);
-    setPicked(null);
-    setRevealed(false);
-    setMarked(null);
+    if (quizOver(points)) setPhase('confirm');
+    else ask();
   };
 
   const announce = () => {
@@ -99,19 +98,8 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
     });
   };
 
-  const progressPct = useMemo(() => {
-    if (queue.length === 0) return 100;
-    return Math.round(((index + (marked !== null ? 1 : 0)) / queue.length) * 100);
-  }, [queue.length, index, marked]);
-
-  const optionClass = (i: number) => {
-    if (!question?.options) return 'gb-option';
-    const classes = ['gb-option'];
-    if (revealed && i === question.correctIndex) classes.push('correct');
-    else if (picked === i && revealed) classes.push('wrong-pick');
-    else if (picked === i) classes.push('picked');
-    return classes.join(' ');
-  };
+  const optionClass = (i: number) =>
+    `gb-option${done && i === question?.correct ? ' correct' : ''}${misses.includes(i) ? ' wrong-pick' : ''}`;
 
   return (
     <div className="gb-wrap gb-trivia">
@@ -145,27 +133,20 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
       {phase === 'setup' && (
         <div className="game-stage">
           <div className="panel gb-setup">
-            <div className="eyebrow">Set up the showdown</div>
+            <div className="eyebrow">First to {QUIZ_TARGET}</div>
             <h3>Pick a category</h3>
             <div className="gb-seg" role="group" aria-label="Category">
               {(Object.keys(CATEGORY_LABELS) as CategoryChoice[]).map((c) => (
-                <button key={c} className={category === c ? 'on' : ''} onClick={() => setCategory(c)}>
+                <button key={c} className={category === c ? 'on' : ''} aria-pressed={category === c} onClick={() => setCategory(c)}>
                   {CATEGORY_LABELS[c]}
                 </button>
               ))}
             </div>
-            <h3>How many questions?</h3>
-            <div className="gb-seg" role="group" aria-label="Question count">
-              {([5, 7, 10] as const).map((n) => (
-                <button key={n} className={count === n ? 'on' : ''} onClick={() => setCount(n)}>
-                  {n} questions
-                </button>
-              ))}
-            </div>
-            <p className="gb-note" style={{ color: 'var(--ink)' }}>
-              One point per question. The host reads each question aloud, reveals the answer,
-              then marks who got it. Tied at the end? The gift stays with {playerB.name}.
-            </p>
+            <ul className="gb-howto">
+              <li><strong>Shout your own name</strong> to buzz in.</li>
+              <li><strong>One guess each.</strong> If you miss, your rival gets a try.</li>
+              <li><strong>{QUIZ_MAX} questions at most.</strong> {playerB.name} keeps the gift if it&rsquo;s a tie.</li>
+            </ul>
             <button className="btn btn-gold btn-big" onClick={start}>
               <BookOpen size={24} /> Start the Showdown
             </button>
@@ -174,73 +155,49 @@ export default function TriviaShowdown({ playerA, playerB, onFinish, onExit }: G
       )}
 
       {phase === 'playing' && question && (
-        <div className="game-stage">
+        <div className="game-stage" key={question.id}>
           <div className="round-label">
-            Question {index + 1} of {queue.length} &middot;{' '}
-            {question.category === 'christmas' ? 'Christmas' : 'General'} &middot;{' '}
-            {question.difficulty}
-          </div>
-          <div className="gb-progress" aria-hidden="true">
-            <div className="gb-progress-fill" style={{ width: `${progressPct}%` }} />
+            Question {points.length + (done ? 0 : 1)} of {QUIZ_MAX} &middot; First to {QUIZ_TARGET}
           </div>
 
           <div className="panel gb-qcard">
             <p className="gb-qtext">{question.question}</p>
           </div>
 
-          {question.options ? (
-            <div className="gb-options">
-              {question.options.map((opt, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={optionClass(i)}
-                  disabled={revealed}
-                  onClick={() => setPicked(i)}
-                >
-                  <span className="gb-opt-letter">{'ABCD'[i]}</span>
-                  {opt}
-                </button>
-              ))}
-            </div>
-          ) : (
-            !revealed && (
-              <p className="gb-note">Open question — competitors answer out loud, then reveal.</p>
-            )
-          )}
+          <div className="gb-options">
+            {question.options.map((opt, i) => (
+              <button key={opt} type="button" className={optionClass(i)}
+                disabled={!answering || misses.includes(i)} onClick={() => guess(i)}>
+                <span className="gb-opt-letter">{'ABCD'[i]}</span>
+                {opt}
+              </button>
+            ))}
+          </div>
 
-          {revealed && (
-            <div className="gb-answer-reveal">
-              <div className="eyebrow">The answer is</div>
-              <div className="gb-answer-text">{question.answer}</div>
-            </div>
-          )}
-
-          {!revealed ? (
-            <button className="btn btn-gold btn-big" onClick={() => setRevealed(true)}>
-              <Eye size={24} /> Reveal Answer
-            </button>
-          ) : marked === null ? (
-            <div className="gb-control-group">
-              <span className="gb-label">Host: who got it?</span>
-              <div className="gb-winner-btns">
-                <button className="btn btn-pine btn-big" onClick={() => mark('A')}>
-                  {playerA.name} got it
-                </button>
-                <button className="btn btn-ghost btn-big" onClick={() => mark('none')}>
-                  Nobody
-                </button>
-                <button className="btn btn-oxblood btn-big" onClick={() => mark('B')}>
-                  {playerB.name} got it
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button className="btn btn-gold btn-big" onClick={next}>
-              {isLast ? 'See the Result' : 'Next Question'}{' '}
-              <ArrowRight size={24} />
-            </button>
-          )}
+          <div className="gb-quiz-turn" aria-live="polite">
+            {!done && !answering && (
+              <BuzzIn playerA={playerA} playerB={playerB} onBuzz={buzz}>
+                <button className="btn btn-ghost btn-big" onClick={() => settle(null)}>Nobody knows</button>
+              </BuzzIn>
+            )}
+            {answering && (
+              <>
+                <p className="gb-feedback">
+                  {misses.length ? `Not that one! ${nameOf(answering)}, one guess` : `${nameOf(answering)}, what’s your answer?`}
+                </p>
+                <div className="gb-winner-btns">
+                  {misses.length
+                    ? <button className="btn btn-ghost" onClick={() => settle(null)}>Pass</button>
+                    : <button className="btn btn-ghost" onClick={() => setAnswering(null)}><Undo2 size={18} aria-hidden /> Wrong person</button>}
+                </div>
+              </>
+            )}
+            {done && (
+              <Settled playerA={playerA} playerB={playerB} winner={last}
+                nextLabel={quizOver(points) ? 'See the Result' : 'Next Question'}
+                onNext={next} onFix={(who) => setPoints((p) => [...p.slice(0, -1), who])} />
+            )}
+          </div>
         </div>
       )}
 

@@ -11,8 +11,8 @@ export interface GameMeta {
 
 export const GAMES: GameMeta[] = [
   { id: 'logo', title: 'Logo Showdown', building: 'North Pole Department Store',
-    tagline: 'Brands, taglines & famous commercials',
-    description: 'Recognize the logo, finish the tagline, name the campaign. Fastest correct answer takes the point.',
+    tagline: 'Logos up close & famous taglines',
+    description: 'Guess the brand from a tiny piece of its logo, or finish the tagline. Shout your own name to buzz in. First to three.',
     accent: '#722D39' },
   { id: 'spelling', title: 'Spelling Bee', building: 'Sibsmas Spelling Bee',
     tagline: 'Head-to-head holiday spelling',
@@ -32,7 +32,7 @@ export const GAMES: GameMeta[] = [
     accent: '#244735' },
   { id: 'trivia', title: 'Trivia Showdown', building: 'North Pole Quiz Club',
     tagline: 'General knowledge & Christmas lore',
-    description: 'General trivia, Christmas trivia, or a mix. Answer out loud, host reveals, points awarded.',
+    description: 'Shout your own name to buzz in. You get one guess, and a miss gives your rival a try. First to three.',
     accent: '#3E5C76' },
 ];
 

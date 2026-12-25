@@ -66,11 +66,11 @@ snow globe, games, winner screen, Hall of Fame.
 ### Game content — `src/data/`
 | File | Contents |
 |---|---|
-| `logo.ts` | Logo recognition, finish-the-tagline, commercial clues |
+| `logo.ts` | Zoomed-in logos and taglines |
 | `spelling.ts` | Spelling words by difficulty, with definitions |
 | `prices.ts` | Guess-the-Price products — **prices are labeled samples; verify/edit before the event** (the host can also edit the price in-game before revealing) |
 | `survey.ts` | Survey Says questions/answers — points are curated game points, not real survey data |
-| `trivia.ts` | General + Christmas trivia |
+| `trivia.ts` | General + Christmas trivia, four choices each |
 
 All content is plain typed arrays with comments — edit, add, or remove
 entries without touching UI code.
@@ -91,6 +91,12 @@ Highest Win Rate award. Persisted in localStorage.
    tie**, it stays. The host can correct this, then **Save & back to the
    village**. Discarded duels don't count and don't snow in the shop.
 
+## Host panel
+
+The clipboard button (top right) lists every question, answer and rule, game by
+game. It shows all the answers, so keep it off the TV: open the site with
+`#host` on the end of the address on your phone instead.
+
 ## End of night
 
 **The Sibsmas Hall of Fame** (trophy button / village signpost) computes
@@ -110,8 +116,9 @@ local storage in your browser.
 - Placeholder roster names and illustrated avatars until you edit
   `src/config/players.ts` (see above).
 - Guess-the-Price prices are sample values to verify before the event.
-- Logo Showdown uses styled wordmarks rather than official logo image files
-  (no hotlinked assets, so nothing breaks mid-party).
+- Logo artwork in `src/assets/logos` comes from Simple Icons (CC0) and Wikimedia
+  Commons (public domain), except Amul, DreamWorks, Fevicol and Haldiram’s, which
+  Wikipedia lists as fair use, and the Parle-G picture, which the host supplied. The logos are still trademarks of their owners.
 - Sound is generated with WebAudio (bells/chime/buzzer/fanfare) — no audio
   files needed; mute persists.
 - Data lives in one browser's localStorage — use the same laptop/browser

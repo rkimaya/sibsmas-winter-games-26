@@ -1,7 +1,6 @@
 /* Games A: Logo Showdown, Spelling Bee, Guess the Price. Classes prefixed ga-. */
 
 .ga-screen{min-height:100vh;display:flex;flex-direction:column;padding-bottom:1.4rem}
-.ga-logo-bg{background:radial-gradient(1100px 600px at 50% -10%,#D9485A 0%,var(--oxblood) 42%,#3E1A22 100%)}
 .ga-spell-bg{background:radial-gradient(1100px 650px at 50% -10%,#2F9A80 0%,var(--pine) 45%,#12251B 100%)}
 .ga-price-bg{background:radial-gradient(1100px 650px at 50% -10%,#3A4A63 0%,var(--navy) 48%,var(--navy2) 100%)}
 
@@ -22,13 +21,7 @@
   border-radius:999px;padding:.65rem 1.25rem;font-size:1.05rem;font-weight:700;transition:all .15s}
 .ga-chip:hover{transform:translateY(-2px)}
 .ga-chip.on{background:var(--pine);border-color:var(--pine);color:var(--snow);box-shadow:0 6px 16px rgba(31,117,95,.4)}
-.ga-chip.ga-chip-ox.on{background:var(--oxblood);border-color:var(--oxblood);box-shadow:0 6px 16px rgba(176,42,69,.4)}
 .ga-chip:disabled{opacity:.4;cursor:not-allowed;transform:none}
-
-.ga-progress{display:flex;gap:.45rem;justify-content:center;flex-wrap:wrap}
-.ga-dot{width:14px;height:14px;border-radius:50%;background:rgba(255,249,236,.25);border:1.5px solid rgba(255,243,223,.5)}
-.ga-dot.done{background:var(--gold);border-color:var(--gold)}
-.ga-dot.now{background:var(--snow);transform:scale(1.25)}
 
 .ga-feedback{font-family:var(--font-display);font-size:clamp(1.3rem,3vw,1.9rem);font-weight:800;text-align:center;min-height:1.4em}
 .ga-feedback .ga-good{color:#9FD8B4}.ga-feedback .ga-bad{color:#F0A8B2}
@@ -46,21 +39,6 @@
 .ga-window{width:min(57.5rem,94vw);border-radius:26px;padding:14px;
   background:linear-gradient(180deg,#FFE08A,var(--gold) 55%,#C98A1E);
   box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.6)}
-.ga-window-inner{border-radius:16px;background:linear-gradient(180deg,#5A2430,var(--oxblood));
-  padding:1rem 1rem 1.3rem;box-shadow:inset 0 0 0 3px rgba(255,243,223,.35)}
-.ga-window-sign{text-align:center;color:var(--cream);letter-spacing:.34em;text-transform:uppercase;
-  font-size:.78rem;font-weight:800;padding:.35rem 0 .9rem}
-.ga-clue-card{border-radius:14px;min-height: 21.25rem;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:1rem;padding:2rem 1.5rem;text-align:center;position:relative;overflow:hidden;
-  box-shadow:inset 0 0 60px rgba(0,0,0,.14)}
-.ga-clue-kind{letter-spacing:.3em;text-transform:uppercase;font-size:.75rem;font-weight:800;opacity:.75}
-.ga-wordmark{font-family:var(--font-display);font-weight:900;line-height:1.02;word-break:break-word}
-.ga-wordmark.script{font-family:'Snell Roundhand','Brush Script MT',cursive;font-weight:700}
-.ga-tagline{font-family:var(--font-display);font-size:clamp(2rem,5.2vw,3.6rem);font-weight:800;line-height:1.2;max-width: 51.25rem}
-.ga-commercial{font-size:clamp(1.35rem,3.2vw,2rem);line-height:1.45;font-weight:600;max-width: 50rem}
-.ga-answer{font-family:var(--font-display);font-size:clamp(1.8rem,4.5vw,3rem);font-weight:900}
-.ga-answer-sub{font-size:1.15rem;font-weight:700;opacity:.85}
-.ga-hint{font-size:1.05rem;font-style:italic;opacity:.85}
 
 /* ---------- Spelling Bee: chalkboard + tiles ---------- */
 .ga-board{width:min(60rem,94vw);border-radius:22px;padding:12px;
@@ -128,5 +106,4 @@
 @media (max-width:640px){
   .ga-display-frame{width:220px;height:220px}
   .ga-product-info{text-align:center}
-  .ga-clue-card{min-height: 16.875rem}
 }

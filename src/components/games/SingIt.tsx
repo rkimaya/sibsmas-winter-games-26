@@ -11,7 +11,7 @@ import '../../styles/games-b.css';
 // First to the target (3 or 5) wins the duel. No lyrics are shown anywhere.
 
 // Pool intentionally excludes Q, X, Z (too few singable openers); J stays in.
-const LETTER_POOL = 'ABCDEFGHIJKLMNOPRSTUVWY'.split('');
+export const LETTER_POOL = 'ABCDEFGHIJKLMNOPRSTUVWY'.split('');
 
 const TIMER_CHOICES = [10, 20, 30];
 
