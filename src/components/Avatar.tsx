@@ -197,6 +197,7 @@ export function AvatarHead({ player }: { player: Player }) {
 }
 
 export default function Avatar({ player, size = 96 }: { player: Player; size?: number }) {
+  const rem = `${size / 16}rem`; // grows with the screen, like the text
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const frameId = `av-frame-${uid}`;
   const bodyId = `av-body-${uid}`;
@@ -213,7 +214,7 @@ export default function Avatar({ player, size = 96 }: { player: Player; size?: n
     return (
       <div
         className="av-root av-root--img"
-        style={{ width: size, height: size, ['--pc' as string]: player.color }}
+        style={{ width: rem, height: rem, ['--pc' as string]: player.color }}
         role="img"
         aria-label={player.name}
       >
@@ -229,7 +230,7 @@ export default function Avatar({ player, size = 96 }: { player: Player; size?: n
   return (
     <div
       className="av-root"
-      style={{ width: size, height: size, ['--pc' as string]: color }}
+      style={{ width: rem, height: rem, ['--pc' as string]: color }}
       role="img"
       aria-label={player.name}
     >

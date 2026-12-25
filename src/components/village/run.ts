@@ -19,7 +19,7 @@ const ROUTES: Record<GameId, Point[]> = {
 };
 
 /** People shrink as they get further up the hill. */
-const sizeAt = (y: number) => 0.42 + (Math.max(372, y) - 372) * 0.00116;
+const sizeAt = (y: number) => 0.52 + (Math.max(372, y) - 372) * 0.0016;
 
 /** Keyframes that carry someone from where they stand to the shop's door at a steady pace. */
 export function runFrames(from: { x: number; y: number; s: number }, shop: GameId): Keyframe[] {

@@ -88,12 +88,12 @@ export default function LogoShowdown({ playerA, playerB, onFinish, onExit }: Gam
 
       <div className="scorebar">
         <div className={`score-card${scoreA > scoreB ? ' leading' : ''}`}>
-          <Avatar player={playerA} size={56} />
+          <Avatar player={playerA} size={88} />
           <div><div className="who">{playerA.name}</div><div className="role">Thief</div></div>
           <div className="pts">{scoreA}</div>
         </div>
         <div className={`score-card right${scoreB > scoreA ? ' leading' : ''}`}>
-          <Avatar player={playerB} size={56} />
+          <Avatar player={playerB} size={88} />
           <div><div className="who">{playerB.name}</div><div className="role">Gift owner</div></div>
           <div className="pts">{scoreB}</div>
         </div>
@@ -176,13 +176,13 @@ export default function LogoShowdown({ playerA, playerB, onFinish, onExit }: Gam
             <h3>{scoreA === scoreB ? `A tie! ${playerB.name} keeps the gift.` : `${scoreA > scoreB ? playerA.name : playerB.name} wins Logo Showdown!`}</h3>
             <div className="gb-final-score">
               <div className="gb-final-side">
-                <Avatar player={playerA} size={72} />
+                <Avatar player={playerA} size={112} />
                 <span className="gb-final-name">{playerA.name}</span>
                 <span className="gb-final-pts">{scoreA}</span>
               </div>
               <span className="gb-final-vs">to</span>
               <div className="gb-final-side">
-                <Avatar player={playerB} size={72} />
+                <Avatar player={playerB} size={112} />
                 <span className="gb-final-name">{playerB.name}</span>
                 <span className="gb-final-pts">{scoreB}</span>
               </div>

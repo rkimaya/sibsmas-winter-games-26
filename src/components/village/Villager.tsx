@@ -1,4 +1,4 @@
-import { forwardRef, type KeyboardEvent } from 'react';
+import { forwardRef, type CSSProperties, type KeyboardEvent } from 'react';
 import type { AvatarArt, Player } from '../../types';
 import { AvatarBun, AvatarHead } from '../Avatar';
 
@@ -62,10 +62,24 @@ export function FullBody({ player, wave = false }: { player: Player; wave?: bool
 export type Pose = { x: number; y: number; s: number; faded?: boolean };
 export type Role = 'thief' | 'owner';
 
+const CLOSE_UP = 2.5;
+
+/** A much bigger copy of whoever is pointed at. Drawn last, so nobody stands in front of it. */
+export function CloseUp({ player, index, pose }: { player: Player; index: number; pose: Pose }) {
+  return (
+    <g aria-hidden="true" className="vil-closeup" transform={`translate(${pose.x} ${pose.y}) scale(${CLOSE_UP})`}>
+      <g className="vil-closeup-pop" style={{ '--from': pose.s / CLOSE_UP } as CSSProperties}>
+        <g transform="scale(0.88)"><Figure player={player} wave={index % 3 === 1} /></g>
+      </g>
+    </g>
+  );
+}
+
 /** A small full-body townsperson. Origin is the ground between their boots. */
 const Villager = forwardRef<SVGGElement, {
   player: Player; index: number; pose: Pose; dim: number; role: Role | null; running: boolean; action?: string; onPick?: () => void;
-}>(function Villager({ player, index, pose, dim, role, running, action, onPick }, ref) {
+  enlarged: boolean; onPoint: (on: boolean) => void;
+}>(function Villager({ player, index, pose, dim, role, running, action, onPick, enlarged, onPoint }, ref) {
   const label = Math.max(56, player.name.length * 10.5 + 20);
   const wave = index % 3 === 1;
   const pick = onPick && {
@@ -78,7 +92,9 @@ const Villager = forwardRef<SVGGElement, {
   };
   return (
     <g ref={ref} role="img" {...pick} aria-label={action ?? player.name}
-      className={`vil-person${onPick ? ' vil-person--pick' : ''}${role ? ` vil-person--${role}` : ''}${running ? ' vil-person--run' : ''}`}
+      onMouseEnter={() => onPoint(true)} onMouseLeave={() => onPoint(false)}
+      onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onPoint(true); }} onBlur={() => onPoint(false)}
+      className={`vil-person${onPick ? ' vil-person--pick' : ''}${role ? ` vil-person--${role}` : ''}${running ? ' vil-person--run' : ''}${enlarged ? ' vil-person--big' : ''}`}
       style={{ transform: `translate(${pose.x}px, ${pose.y}px) scale(${pose.s})`, opacity: pose.faded ? dim : 1 }}>
       <rect x="-38" y="-132" width="76" height="162" fill="transparent" />
       <ellipse className="vil-person-spot" cx="0" cy="0" rx="34" ry="9" />

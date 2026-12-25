@@ -129,12 +129,12 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
 
       <div className="scorebar">
         <div className={`score-card${scoreA > scoreB ? ' leading' : ''}`}>
-          <Avatar player={playerA} size={54} />
+          <Avatar player={playerA} size={88} />
           <div><div className="who">{playerA.name}</div><div className="role">Thief</div></div>
           <div className="pts"><span key={scoreA} className="ga-pop">{scoreA}</span></div>
         </div>
         <div className={`score-card right${scoreB > scoreA ? ' leading' : ''}`}>
-          <Avatar player={playerB} size={54} />
+          <Avatar player={playerB} size={88} />
           <div><div className="who">{playerB.name}</div><div className="role">Gift owner</div></div>
           <div className="pts"><span key={scoreB} className="ga-pop">{scoreB}</span></div>
         </div>
@@ -264,13 +264,13 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
             <h3>{winnerName ? `${winnerName} spells victory!` : `A tie! ${playerB.name} keeps the gift.`}</h3>
             <div className="ga-final-score">
               <div className="ga-final-side">
-                <Avatar player={playerA} size={72} />
+                <Avatar player={playerA} size={112} />
                 <div className="ga-final-name">{playerA.name}</div>
                 <div className="ga-final-pts" style={{ color: 'var(--pine)' }}>{scoreA}</div>
               </div>
               <div className="ga-final-dash">—</div>
               <div className="ga-final-side">
-                <Avatar player={playerB} size={72} />
+                <Avatar player={playerB} size={112} />
                 <div className="ga-final-name">{playerB.name}</div>
                 <div className="ga-final-pts" style={{ color: 'var(--pine)' }}>{scoreB}</div>
               </div>

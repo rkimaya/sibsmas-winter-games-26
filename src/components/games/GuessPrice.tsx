@@ -102,12 +102,12 @@ export default function GuessPrice({ playerA, playerB, onFinish, onExit }: GameP
 
       <div className="scorebar">
         <div className={`score-card${scoreA > scoreB ? ' leading' : ''}`}>
-          <Avatar player={playerA} size={54} />
+          <Avatar player={playerA} size={88} />
           <div><div className="who">{playerA.name}</div><div className="role">Thief</div></div>
           <div className="pts"><span key={scoreA} className="ga-pop">{scoreA}</span></div>
         </div>
         <div className={`score-card right${scoreB > scoreA ? ' leading' : ''}`}>
-          <Avatar player={playerB} size={54} />
+          <Avatar player={playerB} size={88} />
           <div><div className="who">{playerB.name}</div><div className="role">Gift owner</div></div>
           <div className="pts"><span key={scoreB} className="ga-pop">{scoreB}</span></div>
         </div>
@@ -158,7 +158,7 @@ export default function GuessPrice({ playerA, playerB, onFinish, onExit }: GameP
               ] as const).map(({ player, guess, setGuess, mark }) => (
                 <section key={player.id} className="panel ga-guess-card">
                   <div className="ga-guess-who">
-                    <Avatar player={player} size={44} /> {player.name}'s guess
+                    <Avatar player={player} size={56} /> {player.name}'s guess
                   </div>
                   <div className="ga-money">
                     <span>$</span>
@@ -216,13 +216,13 @@ export default function GuessPrice({ playerA, playerB, onFinish, onExit }: GameP
             <h3>{winnerName ? `${winnerName} knows the Emporium best!` : `A tie! ${playerB.name} keeps the gift.`}</h3>
             <div className="ga-final-score">
               <div className="ga-final-side">
-                <Avatar player={playerA} size={72} />
+                <Avatar player={playerA} size={112} />
                 <div className="ga-final-name">{playerA.name}</div>
                 <div className="ga-final-pts">{scoreA}</div>
               </div>
               <div className="ga-final-dash">—</div>
               <div className="ga-final-side">
-                <Avatar player={playerB} size={72} />
+                <Avatar player={playerB} size={112} />
                 <div className="ga-final-name">{playerB.name}</div>
                 <div className="ga-final-pts">{scoreB}</div>
               </div>

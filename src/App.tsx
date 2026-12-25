@@ -196,11 +196,11 @@ export default function App() {
             <p className="intro-tagline">{game.tagline}</p>
             <p className="intro-desc">{game.description}</p>
             <div className="intro-match">
-              <Avatar player={challenger} size={64} />
+              <Avatar player={challenger} size={96} />
               <div><strong>{challenger.name}</strong><span>wants the gift</span></div>
               <b className="intro-vs">VS</b>
               <div><strong>{defender.name}</strong><span>keeps it if they tie</span></div>
-              <Avatar player={defender} size={64} />
+              <Avatar player={defender} size={96} />
             </div>
             <div className="host-row">
               <button className="btn btn-ghost dark" onClick={() => setScreen('village')}><ArrowLeft size={18} /> Change shop</button>

@@ -159,7 +159,7 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
 
       <div className="scorebar">
         <div className={`score-card${scoreA > scoreB ? ' leading' : ''}`}>
-          <Avatar player={playerA} size={56} />
+          <Avatar player={playerA} size={88} />
           <div>
             <div className="who">{playerA.name}</div>
             <div className="role">Thief</div>
@@ -167,7 +167,7 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
           <div className="pts">{scoreA}</div>
         </div>
         <div className={`score-card right${scoreB > scoreA ? ' leading' : ''}`}>
-          <Avatar player={playerB} size={56} />
+          <Avatar player={playerB} size={88} />
           <div>
             <div className="who">{playerB.name}</div>
             <div className="role">Gift owner</div>
@@ -187,13 +187,13 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
             </h3>
             <div className="gb-final-score">
               <div className="gb-final-side">
-                <Avatar player={playerA} size={72} />
+                <Avatar player={playerA} size={112} />
                 <span className="gb-final-name">{playerA.name}</span>
                 <span className="gb-final-pts">{scoreA}</span>
               </div>
               <span className="gb-final-vs">to</span>
               <div className="gb-final-side">
-                <Avatar player={playerB} size={72} />
+                <Avatar player={playerB} size={112} />
                 <span className="gb-final-name">{playerB.name}</span>
                 <span className="gb-final-pts">{scoreB}</span>
               </div>
@@ -259,14 +259,14 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
                 className={`gb-turn-btn${answering === 'A' ? ' on' : ''}`}
                 onClick={() => setAnswering('A')}
               >
-                <Avatar player={playerA} size={40} /> {playerA.name}
+                <Avatar player={playerA} size={52} /> {playerA.name}
               </button>
               <button
                 type="button"
                 className={`gb-turn-btn${answering === 'B' ? ' on' : ''}`}
                 onClick={() => setAnswering('B')}
               >
-                <Avatar player={playerB} size={40} /> {playerB.name}
+                <Avatar player={playerB} size={52} /> {playerB.name}
               </button>
             </div>
           </div>

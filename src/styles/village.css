@@ -50,7 +50,11 @@
 .vil-person--pick { cursor: pointer; }
 .vil-person-spot { fill: #3a3f78; opacity: 0.28; transition: fill 0.2s, opacity 0.2s; }
 .vil-person-hop { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.25s cubic-bezier(0.3, 1.9, 0.5, 1); }
-.vil-person--pick:hover .vil-person-hop, .vil-person--pick:focus-visible .vil-person-hop { transform: translateY(-9px) scale(1.07); }
+/* pointed at: the small figure hides behind a much bigger copy */
+.vil-person--big .vil-person-hop { opacity: 0; }
+.vil-closeup { pointer-events: none; }
+.vil-closeup-pop { animation: vil-closeup 0.28s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes vil-closeup { from { transform: scale(var(--from)); } }
 .vil-person--pick:hover .vil-person-spot, .vil-person--pick:focus-visible .vil-person-spot { fill: #ffc94a; opacity: 0.95; }
 .vil-name-bg { fill: #fff9ec; }
 .vil-person--thief .vil-person-spot { fill: #e4475b; opacity: 0.9; }
@@ -79,6 +83,15 @@
 .vil-root--zoom .vil-scene { transform: scale(3.2); }
 .vil-root--zoom::after { opacity: 1; }
 .vil-root--zoom .vil-head, .vil-root--zoom .vil-snow { opacity: 0; transition: opacity 0.3s; }
+
+/* the face-off: the camera pushes in on the two rivals */
+.vil-root--faceoff .vil-scene { transform: scale(2.4); transition: transform 0.95s cubic-bezier(0.3, 0, 0.2, 1); }
+.vil-root--faceoff .vil-title { font-size: clamp(1.8rem, min(5.4vw, 9.6vh), 7rem); }
+.vil-skip { position: absolute; inset: 0; cursor: pointer; }
+.vil-vs { animation: vil-vs 0.45s cubic-bezier(0.3, 1.9, 0.5, 1) 0.75s backwards; }
+@keyframes vil-vs { from { transform: scale(0) rotate(-40deg); } }
+.vil-vs circle { fill: #e4475b; stroke: #fff9ec; stroke-width: 3.5; }
+.vil-vs text { font-size: 20px; fill: #fff; }
 
 /* life */
 .vil-bulb { animation: vil-twinkle 1.7s ease-in-out infinite alternate; }
