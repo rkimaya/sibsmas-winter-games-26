@@ -63,7 +63,6 @@
   background:rgba(43,35,88,.78);padding:1rem 1.3rem;text-align:center}
 .ga-host-card .ga-host-tag{letter-spacing:.3em;text-transform:uppercase;font-size:.72rem;font-weight:800;color:var(--gold)}
 .ga-host-word{font-family:var(--font-display);font-size:1.9rem;font-weight:900;letter-spacing:.06em;margin:.25rem 0}
-.ga-host-word.ga-hidden-word{opacity:.35;letter-spacing:.3em}
 .ga-host-line{font-size:1.08rem;line-height:1.5;color:var(--cream)}
 .ga-host-line b{color:var(--gold)}
 

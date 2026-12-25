@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GameProps } from '../../types';
 import Avatar from '../Avatar';
 import { playBell, playBuzzer } from '../../lib/sound';
-import { SPELLING_WORDS, type Difficulty, type SpellingWord } from '../../data/spelling';
+import { drawQuestion } from '../../lib/quiz';
+import { loadAsked, saveAsked } from '../../lib/storage';
+import { SPELLING_WORDS, gapSentence, wordNumber, type Difficulty, type SpellingWord } from '../../data/spelling';
 import '../../styles/games-a.css';
 
 type DifficultyChoice = Difficulty | 'mixed';
@@ -15,17 +17,8 @@ interface Turn {
   round: number; // 1-based paired round
 }
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 const DIFF_LABELS: Record<DifficultyChoice, string> = {
-  easy: 'Easy', medium: 'Medium', hard: 'Hard', mixed: 'Mixed',
+  medium: 'Medium', hard: 'Hard', mixed: 'Mixed',
 };
 
 export default function SpellingBee({ playerA, playerB, onFinish, onExit }: GameProps) {
@@ -37,7 +30,7 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
   const [scoreA, setScoreA] = useState(0);
   const [scoreB, setScoreB] = useState(0);
   const [judged, setJudged] = useState<null | 'correct' | 'incorrect'>(null);
-  const [hostVisible, setHostVisible] = useState(true);
+  const [hostVisible, setHostVisible] = useState(false);
   const [showDef, setShowDef] = useState(false);
   const [showPos, setShowPos] = useState(false);
   const [showSentence, setShowSentence] = useState(false);
@@ -75,30 +68,27 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
     buzzedRef.current = false;
   };
 
-  /** Build one balanced pair: both players, same difficulty, unused words. */
-  const makePair = (round: number, used: Set<string>): Turn[] => {
-    const diff: Difficulty = choice === 'mixed'
-      ? (['easy', 'medium', 'hard'] as Difficulty[])[(round - 1) % 3]
-      : choice;
-    let pool = shuffle(SPELLING_WORDS[diff].filter((w) => !used.has(w.word)));
-    if (pool.length < 2) pool = shuffle(SPELLING_WORDS[diff]); // recycle only if exhausted
-    const [wA, wB] = pool;
-    used.add(wA.word); used.add(wB.word);
-    return [
-      { who: 'A', word: wA, difficulty: diff, round },
-      { who: 'B', word: wB, difficulty: diff, round },
-    ];
-  };
+  /** Mixed goes medium, hard, medium... so both players always face the same level. */
+  const levelFor = (round: number): Difficulty =>
+    choice !== 'mixed' ? choice : round % 2 ? 'medium' : 'hard';
 
   const start = () => {
-    const used = new Set<string>();
     const turns: Turn[] = [];
-    // Mixed: cycle difficulties evenly across rounds for fairness.
-    for (let r = 1; r <= roundsPerPlayer; r++) turns.push(...makePair(r, used));
+    let asked = loadAsked('spelling');
+    for (let round = 1; round <= roundsPerPlayer; round++) {
+      const difficulty = levelFor(round);
+      const pool = SPELLING_WORDS[difficulty].map((w) => ({ ...w, id: w.word }));
+      for (const who of ['A', 'B'] as const) {
+        const drawn = drawQuestion(pool, asked, turns.map((t) => t.word.word));
+        asked = drawn.asked;
+        turns.push({ who, word: drawn.question, difficulty, round });
+      }
+    }
+    saveAsked('spelling', asked);
     setQueue(turns);
     setTurnIdx(0); setScoreA(0); setScoreB(0);
     setJudged(null); setFeedback('');
-    setHostVisible(true); setShowDef(false); setShowPos(false); setShowSentence(false);
+    setHostVisible(false); setShowDef(false); setShowPos(false); setShowSentence(false);
     resetTimer();
     setPhase('play');
   };
@@ -120,7 +110,7 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
   const next = () => {
     setJudged(null);
     setShowDef(false); setShowPos(false); setShowSentence(false);
-    setHostVisible(true);
+    setHostVisible(false);
     setFeedback('');
     resetTimer();
     if (turnIdx + 1 < queue.length) {
@@ -156,9 +146,9 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
             <div className="eyebrow" style={{ color: 'var(--pine)' }}>Host Setup</div>
             <h3>Take your places in the hive</h3>
             <p>
-              Players take turns spelling aloud. Each round both players get a word of the
-              same difficulty, so it stays fair. The word stays on the host card only —
-              never big on stage until after the attempt.
+              Take turns spelling aloud. Each round, you both get a word from the same list.
+              <br /><b>The host reads the word from their phone</b>, so it never shows here.
+              <br />{playerB.name} keeps the gift if it’s a tie.
             </p>
             <div className="ga-setup-group">
               <div className="ga-setup-label" style={{ color: 'var(--pine)' }}>Difficulty</div>
@@ -195,7 +185,7 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
                 <div className="ga-turn">
                   <span className="ga-turn-name">{currentPlayer.name}</span>, your word is…
                 </div>
-                <div className="ga-tiles" aria-label={judged ? turn.word.word : 'Word hidden until after the attempt'}>
+                <div className="ga-tiles" style={{ '--letters': turn.word.word.length } as CSSProperties} aria-label={judged ? turn.word.word : 'Word hidden until after the attempt'}>
                   {turn.word.word.split('').map((letter, i) => (
                     <span key={i}
                       className={`ga-tile ga-flip${judged ? (judged === 'correct' ? ' good' : ' bad') : ' blank'}`}
@@ -213,13 +203,13 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
             </section>
 
             <section className="ga-host-card">
-              <div className="ga-host-tag">Host only — read aloud, do not show the spelling</div>
-              <div className={`ga-host-word${hostVisible ? '' : ' ga-hidden-word'}`}>
-                {hostVisible ? turn.word.word : '• • • • •'}
+              <div className="ga-host-tag">Host: find this word in the host panel on your phone</div>
+              <div className={`ga-host-word`}>
+                {hostVisible ? turn.word.word : wordNumber(turn.difficulty, turn.word.word)}
               </div>
               {showPos && <div className="ga-host-line"><b>Part of speech:</b> {turn.word.partOfSpeech}</div>}
               {showDef && <div className="ga-host-line"><b>Definition:</b> {turn.word.definition}</div>}
-              {showSentence && <div className="ga-host-line"><b>In a sentence:</b> {turn.word.sentence}</div>}
+              {showSentence && <div className="ga-host-line"><b>In a sentence:</b> {judged ? turn.word.sentence : gapSentence(turn.word)}</div>}
               <div className="host-row" style={{ marginTop: '.7rem' }}>
                 <button type="button" className="btn btn-ghost btn-small" onClick={() => setHostVisible((v) => !v)}>
                   {hostVisible ? 'Hide Word' : 'Show Word'}
@@ -236,20 +226,20 @@ export default function SpellingBee({ playerA, playerB, onFinish, onExit }: Game
               </div>
             </section>
 
-            <div className="ga-timer">
+            {!judged && <div className="ga-timer">
               <div className="ga-timer-bar">
                 <div className={`ga-timer-fill${secondsLeft <= 10 ? ' low' : ''}`}
                   style={{ width: `${(secondsLeft / 30) * 100}%` }} />
               </div>
               <div className="ga-timer-num">{Math.ceil(secondsLeft)}s</div>
               <div className="host-row">
-                <button type="button" className="btn btn-ghost btn-small" disabled={timerRunning || !!judged}
+                <button type="button" className="btn btn-ghost btn-small" disabled={timerRunning}
                   onClick={() => { buzzedRef.current = false; setTimerRunning(true); }}>
                   Start 30s Timer
                 </button>
                 <button type="button" className="btn btn-ghost btn-small" onClick={resetTimer}>Reset Timer</button>
               </div>
-            </div>
+            </div>}
 
             {feedback && <div className="ga-feedback" aria-live="polite">{feedback}</div>}
 

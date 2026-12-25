@@ -79,10 +79,12 @@ const GUIDES: Record<GameId, Guide> = {
   spelling: {
     rules: [
       '2 words each (or 3 or 5), one point per correct spelling, taking turns.',
-      'Each round, both players get words of the same difficulty. “Mixed” goes easy, medium, then hard.',
-      'The host can read out the definition, part of speech and sentence. A 30-second timer is optional.',
+      'Each round, both players get words of the same difficulty. “Mixed” alternates medium and hard.',
+      'The screen shows the word’s number, like M7. Find it here and read the word out. The definition, part of speech and sentence are fair to share too.',
+      'A 30-second timer is optional.',
+      'Words don’t repeat until the whole list has been used. Reset Event starts them over.',
     ],
-    sections: (['easy', 'medium', 'hard'] as const).map((d) => ({
+    sections: (['medium', 'hard'] as const).map((d) => ({
       name: d[0].toUpperCase() + d.slice(1), code: d[0].toUpperCase(), items: SPELLING_WORDS[d].map(spelling),
     })),
   },
