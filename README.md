@@ -68,7 +68,7 @@ snow globe, games, winner screen, Hall of Fame.
 |---|---|
 | `logo.ts` | Zoomed-in logos and taglines |
 | `spelling.ts` | Spelling words by difficulty, with definitions |
-| `prices.ts` | Guess-the-Price products — **prices are labeled samples; verify/edit before the event** (the host can also edit the price in-game before revealing) |
+| `prices.ts` | Guess-the-Price products and prices, cheapest third in round 1, dearest in round 3 |
 | `survey.ts` | Survey Says questions/answers — points are curated game points, not real survey data |
 | `trivia.ts` | General + Christmas trivia, four choices each |
 
@@ -115,7 +115,7 @@ local storage in your browser.
 
 - Placeholder roster names and illustrated avatars until you edit
   `src/config/players.ts` (see above).
-- Guess-the-Price prices are sample values to verify before the event.
+- Guess-the-Price prices came from the host's list and haven't been checked online.
 - Logo artwork in `src/assets/logos` comes from Simple Icons (CC0) and Wikimedia
   Commons (public domain), except Amul, DreamWorks, Fevicol and Haldiram’s, which
   Wikipedia lists as fair use, and the Parle-G picture, which the host supplied. The logos are still trademarks of their owners.

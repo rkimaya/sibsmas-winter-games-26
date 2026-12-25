@@ -66,7 +66,7 @@ export function saveSettings(s: Settings): void {
   }
 }
 
-type AskedDeck = 'trivia' | 'logo';
+type AskedDeck = 'trivia' | 'logo' | 'price';
 const askedKey = (deck: AskedDeck) => `sibsmas.${deck}.asked.v1`;
 
 /** Ids of questions already asked at this event. */

@@ -7,6 +7,7 @@ import { PRICE_PRODUCTS } from '../data/prices';
 import { SPELLING_WORDS, type SpellingWord } from '../data/spelling';
 import { SURVEY_QUESTIONS } from '../data/survey';
 import { TRIVIA_QUESTIONS, type TriviaQuestion } from '../data/trivia';
+import { roundPool } from '../lib/price';
 import LogoArt, { ZOOMS } from './LogoArt';
 import { LETTER_POOL } from './games/SingIt';
 import '../styles/host.css';
@@ -87,13 +88,14 @@ const GUIDES: Record<GameId, Guide> = {
   },
   price: {
     rules: [
-      '3 products. Both players guess, and the closest without going over takes the point.',
+      '3 products, and prices climb each round. The closest guess without going over takes the point.',
       'If both go over, nobody scores. Equally close guesses get a point each.',
-      'The host can correct a price on screen before revealing it.',
+      'If a price is wrong, the host can fix it after the reveal, and the game marks the round again.',
+      'Products don’t repeat until everything in that round’s price range has come up. Reset Event starts them over.',
     ],
-    warning: 'These are all sample prices. Check them before the party.',
     sections: [{ name: 'Products', code: 'P', items: PRICE_PRODUCTS.map((p) => ({
-      ask: p.name, answer: dollars(p.price), note: p.detail, text: `${p.name} ${p.detail}`,
+      ask: p.name, answer: dollars(p.price), tag: p.store ? `${p.category}, ${p.store}` : p.category, note: `${p.detail}. Round ${[1, 2, 3].find((r) => roundPool(PRICE_PRODUCTS, r).includes(p))}.`,
+      text: [p.name, p.detail, p.category, p.store].join(' '),
     })) }],
   },
   sing: {

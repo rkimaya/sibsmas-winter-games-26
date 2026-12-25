@@ -124,7 +124,7 @@ input:focus, select:focus { border-color: #7f63c9; }
 .ga-tile.blank { color: #b9a9d8; }
 .ga-tile.good { background: #c9f2d6; }
 .ga-tile.bad { background: #ffd3d6; }
-.ga-host-card, .ga-edit-price { background: #2b2358; border: 4px dashed var(--gold); border-radius: 24px; }
+.ga-host-card { background: #2b2358; border: 4px dashed var(--gold); border-radius: 24px; }
 .ga-host-card .ga-host-tag { letter-spacing: 0.02em; text-transform: none; font-size: 1rem; }
 .ga-host-word { font-size: 2.2rem; }
 .ga-timer-bar { height: 26px; border: 5px solid #2b2358; background: #2b2358; }
@@ -133,7 +133,6 @@ input:focus, select:focus { border-color: #7f63c9; }
 .ga-timer-num { -webkit-text-stroke: 6px #2b2358; paint-order: stroke fill; }
 
 /* ---------- Guess the Price ---------- */
-.ga-rule { background: #2b2358; border: 0; border-radius: 18px; }
 .ga-product { background: var(--snow); color: var(--ink); border-radius: 32px; padding: 1.4rem 1.8rem; box-shadow: 0 9px 0 #d9c7e0, 0 20px 34px rgba(27, 22, 56, 0.38); }
 .ga-display-frame { width: 240px; height: 240px; border: 0; box-shadow: 0 9px 0 #cf8a1c; background: #ffd257; color: #7a1f3a; }
 .ga-product-info p { color: #5a4a72; }
@@ -239,7 +238,7 @@ input:focus, select:focus { border-color: #7f63c9; }
 .ga-display-frame svg { width: 7.5rem; height: 7.5rem; }
 .ga-product { padding: 1rem 1.6rem; }
 .ga-product-info h3 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
-.ga-tag { padding: 0.5rem 1.8rem 0.6rem 3rem; }
+.ga-tag { padding: 0.5rem 1.8rem 0.6rem 4rem; }
 .ga-tag .ga-tag-price { font-size: 2.8rem; }
 .ga-guess-who { margin-bottom: 0.4rem !important; }
 .gb-marquee { padding: 1.5rem 2rem 1.1rem; margin-bottom: 1.1rem; }
@@ -331,3 +330,12 @@ input:focus, select:focus { border-color: #7f63c9; }
 .ls-words { padding: 1rem 2rem; font: 900 clamp(1.8rem, 3.6vw, 2.9rem)/1.2 var(--font-display); color: var(--ink); }
 .ls-answer { padding: 0.4rem 1rem 0.55rem; background: #238a70; color: #fff; font-size: 1.05rem; font-weight: 700; }
 .ls-answer strong { display: block; font: 900 2rem/1.15 var(--font-display); }
+
+/* Guess the Price */
+.ga-money input { width: 14rem; }
+.gb-fix label { display: flex; align-items: center; gap: 0.4rem; }
+.gb-fix input { width: 9rem; padding: 0.25rem 0.6rem; font: 800 1rem var(--font-body); }
+.ga-product-info { max-width: 38rem; }
+.ga-product-info h3 { font-size: clamp(1.6rem, 2.7vw, 2.2rem); }
+.ga-product-info p { margin-top: 0.25rem; }
+@media (min-width: 641px) { .ga-product { flex-wrap: nowrap; } }

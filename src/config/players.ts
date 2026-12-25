@@ -2,6 +2,7 @@ import type { Player } from '../types';
 import honeyImg from '../assets/avatars/honey.webp';
 import adityaImg from '../assets/avatars/aditya.webp';
 import amulyaImg from '../assets/avatars/amulya.webp';
+import brennanImg from '../assets/avatars/brennan.webp';
 import chakshuImg from '../assets/avatars/chakshu.webp';
 import kaileyImg from '../assets/avatars/kailey.webp';
 import kimayaImg from '../assets/avatars/kimaya.webp';
@@ -37,7 +38,8 @@ export const PLAYERS: Player[] = [
     avatar: omkarImg, art: { width: 864, height: 1152, top: 50, bottom: 1123, feetX: 443, face: { x: 445, y: 195, size: 330 } } },
   { id: 'kailey', name: 'Kailey',   color: '#B87A1E', skin: '#6E4530', hair: '#0E0B08', accessory: 'hat',
     avatar: kaileyImg, art: { width: 864, height: 1152, top: 70, bottom: 1095, feetX: 410, face: { x: 415, y: 200, size: 300 } } },
-  { id: 'brennan', name: 'Brennan', color: '#2E6E6A', skin: '#F2C9A4', hair: '#B5522D', accessory: 'scarf' },
+  { id: 'brennan', name: 'Brennan', color: '#2E6E6A', skin: '#F2C9A4', hair: '#4A3222', accessory: 'scarf',
+    avatar: brennanImg, art: { width: 864, height: 1152, top: 47, bottom: 1114, feetX: 418, face: { x: 432, y: 205, size: 340 } } },
   { id: 'kimaya', name: 'Kimaya', color: '#C25A7E', skin: '#D9A066', hair: '#2A1A10', accessory: 'none',
     avatar: kimayaImg, art: { width: 864, height: 1152, top: 83, bottom: 1083, feetX: 382, face: { x: 375, y: 215, size: 330 } } },
 ];
