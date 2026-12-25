@@ -1,99 +1,54 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, Eye, Trophy, Tv, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Eye, Trophy, Tv, Undo2, X } from 'lucide-react';
 import type { GameProps } from '../../types';
 import Avatar from '../Avatar';
 import { playBell, playBuzzer } from '../../lib/sound';
-import { SURVEY_QUESTIONS } from '../../data/survey';
+import { loadAsked, saveAsked } from '../../lib/storage';
+import { drawSurvey, findAnswer } from '../../lib/survey';
+import { SURVEY_QUESTIONS, type SurveyQuestion } from '../../data/survey';
 import '../../styles/games-b.css';
 
 // Survey Says — Family Feud Hall.
 // The host picks who is answering, types their verbal answer, and submits.
 // Fuzzy matching checks it against the board (answers + synonyms).
-// Points are curated game points, not real survey results (see data file).
-
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function normalize(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^(the|a|an)\s+/, '');
-}
-
-function levenshtein(a: string, b: string): number {
-  const m = a.length;
-  const n = b.length;
-  if (Math.abs(m - n) > 3) return 99;
-  const dp: number[] = Array.from({ length: n + 1 }, (_, j) => j);
-  for (let i = 1; i <= m; i++) {
-    let prev = dp[0];
-    dp[0] = i;
-    for (let j = 1; j <= n; j++) {
-      const cur = dp[j];
-      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
-      prev = cur;
-    }
-  }
-  return dp[n];
-}
-
-/** Does the typed guess match this candidate phrasing? */
-function phraseMatches(guess: string, candidate: string): boolean {
-  if (!guess || !candidate) return false;
-  if (guess === candidate) return true;
-  // Containment either way ("cookies" vs "bake cookies"), guarding tiny words.
-  if (guess.length >= 3 && candidate.length >= 3) {
-    if (candidate.includes(guess) || guess.includes(candidate)) return true;
-  }
-  // Small typos.
-  const tolerance = candidate.length <= 5 ? 1 : candidate.length <= 10 ? 2 : 3;
-  if (levenshtein(guess, candidate) <= tolerance) return true;
-  // Most content words shared ("grandma house" vs "grandmas house").
-  const gWords = new Set(guess.split(' '));
-  const cWords = candidate.split(' ').filter((w) => w.length > 2);
-  if (cWords.length > 1) {
-    const shared = cWords.filter((w) => gWords.has(w)).length;
-    if (shared / cWords.length >= 0.75) return true;
-  }
-  return false;
-}
 
 type Phase = 'playing' | 'confirm';
 
 /** A duel is this many boards; the host can always play one more. */
 const DUEL_QUESTIONS = 2;
 
+interface Snapshot { scoreA: number; scoreB: number; strikes: number; revealed: boolean[] }
+
+const draw = (thisDuel: SurveyQuestion[]) =>
+  drawSurvey(SURVEY_QUESTIONS, loadAsked('survey'), thisDuel.map((q) => q.id));
+
 export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameProps) {
   const [scoreA, setScoreA] = useState(0);
   const [scoreB, setScoreB] = useState(0);
-  const [order, setOrder] = useState<number[]>(() =>
-    shuffle(SURVEY_QUESTIONS.map((_, i) => i)),
-  );
-  const [orderIndex, setOrderIndex] = useState(0);
-  const [revealed, setRevealed] = useState<boolean[]>(() =>
-    SURVEY_QUESTIONS[order[0]].answers.map(() => false),
-  );
+  const [shown, setShown] = useState(() => [draw([])]); // this duel's questions, current one last
+  const { question, asked } = shown[shown.length - 1];
+  useEffect(() => saveAsked('survey', asked), [asked]);
+  const [revealed, setRevealed] = useState<boolean[]>(() => question.answers.map(() => false));
+  const [before, setBefore] = useState<Snapshot | null>(null); // what Undo goes back to
   const [answering, setAnswering] = useState<'A' | 'B'>('A');
   const [guess, setGuess] = useState('');
   const [strikes, setStrikes] = useState(0);
   const [feedback, setFeedback] = useState<{ text: string; good: boolean } | null>(null);
   const [phase, setPhase] = useState<Phase>('playing');
-  const [questionsPlayed, setQuestionsPlayed] = useState(1);
+  const questionsPlayed = shown.length;
 
-  const question = SURVEY_QUESTIONS[order[orderIndex]];
   const answeringPlayer = answering === 'A' ? playerA : playerB;
   const allRevealed = revealed.every(Boolean);
   const boardLocked = strikes >= 3 || allRevealed;
+
+  const remember = () => setBefore({ scoreA, scoreB, strikes, revealed });
+
+  const undo = () => {
+    if (!before) return;
+    setScoreA(before.scoreA); setScoreB(before.scoreB);
+    setStrikes(before.strikes); setRevealed(before.revealed);
+    setBefore(null); setFeedback(null);
+  };
 
   const award = (points: number) => {
     if (answering === 'A') setScoreA((s) => s + points);
@@ -107,28 +62,14 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
 
   const submitGuess = (e: React.FormEvent) => {
     e.preventDefault();
-    const g = normalize(guess);
-    if (!g || boardLocked) return;
+    const typed = guess.trim();
+    if (!typed || boardLocked) return;
     setGuess('');
 
-    // Exact phrasing wins over fuzzy containment ("cookies" should land on
-    // Sugar cookies, not Gingerbread cookies).
-    const exactIdx = question.answers.findIndex(
-      (ans, i) =>
-        !revealed[i] &&
-        [ans.text, ...ans.synonyms].some((phrase) => normalize(phrase) === g),
-    );
-    const matchIdx =
-      exactIdx >= 0
-        ? exactIdx
-        : question.answers.findIndex(
-            (ans, i) =>
-              !revealed[i] &&
-              [ans.text, ...ans.synonyms].some((phrase) => phraseMatches(g, normalize(phrase))),
-          );
-
+    const matchIdx = findAnswer(typed, question.answers, (i) => !revealed[i]);
     if (matchIdx >= 0) {
       const ans = question.answers[matchIdx];
+      remember();
       revealSlot(matchIdx, true);
       playBell();
       setFeedback({
@@ -139,11 +80,7 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
     }
 
     // Already on the board? No strike, just tell the host.
-    const alreadyIdx = question.answers.findIndex(
-      (ans, i) =>
-        revealed[i] &&
-        [ans.text, ...ans.synonyms].some((phrase) => phraseMatches(g, normalize(phrase))),
-    );
+    const alreadyIdx = findAnswer(typed, question.answers, (i) => revealed[i]);
     if (alreadyIdx >= 0) {
       setFeedback({
         text: `"${question.answers[alreadyIdx].text}" is already on the board.`,
@@ -152,13 +89,14 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
       return;
     }
 
+    remember();
     const nextStrikes = Math.min(3, strikes + 1);
     setStrikes(nextStrikes);
     playBuzzer();
     setFeedback({
       text:
         nextStrikes >= 3
-          ? `Strike three! The board is locked — reveal the rest or move on.`
+          ? `Strike three! The board is locked.`
           : `Not on the board. Strike ${nextStrikes} of 3.`,
       good: false,
     });
@@ -168,6 +106,7 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
   const overrideSlot = (idx: number) => {
     if (revealed[idx]) return;
     const ans = question.answers[idx];
+    remember();
     revealSlot(idx, true);
     playBell();
     setFeedback({
@@ -177,25 +116,19 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
   };
 
   const revealAll = () => {
+    remember();
     setRevealed(question.answers.map(() => true));
     setFeedback({ text: 'The full board is revealed. No points for the leftovers.', good: true });
   };
 
   const nextQuestion = () => {
-    let nextOrder = order;
-    let nextIndex = orderIndex + 1;
-    if (nextIndex >= order.length) {
-      // Deck exhausted: reshuffle everything for a fresh run.
-      nextOrder = shuffle(SURVEY_QUESTIONS.map((_, i) => i));
-      nextIndex = 0;
-      setOrder(nextOrder);
-    }
-    setOrderIndex(nextIndex);
-    setRevealed(SURVEY_QUESTIONS[nextOrder[nextIndex]].answers.map(() => false));
+    const next = draw(shown.map((d) => d.question));
+    setShown([...shown, next]);
+    setRevealed(next.question.answers.map(() => false));
+    setBefore(null);
     setStrikes(0);
     setGuess('');
     setFeedback(null);
-    setQuestionsPlayed((n) => n + 1);
   };
 
   const announce = () => {
@@ -296,7 +229,7 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
                   key={i}
                   type="button"
                   className="gb-slot"
-                  title={`Host override: reveal and award ${ans.points} points to ${answeringPlayer.name}`}
+                  title={`Host: award this to ${answeringPlayer.name}`}
                   onClick={() => overrideSlot(i)}
                 >
                   <span className="gb-slot-num">{i + 1}</span>
@@ -362,7 +295,6 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
             Host: if a good answer doesn&rsquo;t match, click its hidden slot to reveal it and
             award the points to {answeringPlayer.name}.
           </p>
-          <p className="gb-curated">Board values are curated game points, not real survey results.</p>
         </div>
       )}
 
@@ -372,6 +304,9 @@ export default function SurveySays({ playerA, playerB, onFinish, onExit }: GameP
         </button>
         {phase === 'playing' && (
           <>
+            <button className="btn btn-ghost btn-small" onClick={undo} disabled={!before}>
+              <Undo2 size={16} /> Undo
+            </button>
             <button className="btn btn-ghost btn-small" onClick={revealAll} disabled={allRevealed}>
               <Eye size={16} /> Reveal All
             </button>

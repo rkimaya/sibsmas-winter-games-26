@@ -261,7 +261,7 @@ export default function App() {
           onBack={() => goVillage()}
           onUpdateDuel={(d) => setDuels((all) => all.map((x) => (x.id === d.id ? d : x)))}
           onDeleteDuel={(id) => setDuels((all) => all.filter((x) => x.id !== id).map((x, i) => ({ ...x, sequence: i + 1 })))}
-          onResetEvent={() => { setDuels([]); saveAsked('trivia', []); saveAsked('logo', []); saveAsked('price', []); saveAsked('spelling', []); }} />
+          onResetEvent={() => { setDuels([]); saveAsked('trivia', []); saveAsked('logo', []); saveAsked('price', []); saveAsked('spelling', []); saveAsked('survey', []); }} />
       )}
     </div>
   );

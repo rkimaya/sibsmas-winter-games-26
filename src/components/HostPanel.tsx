@@ -114,9 +114,9 @@ const GUIDES: Record<GameId, Guide> = {
       '2 questions, and the higher total wins. The host can add more.',
       'The host picks who is answering and types their guess. A match scores that answer’s points.',
       'Wrong guesses are strikes, shared by both players. At three, the board locks.',
-      'The host can tap a hidden answer to award it if the game misses a match.',
+      'If the game misses a good answer, tap its hidden slot to award it. If it marks something wrong, tap Undo.',
+      'Questions are shuffled, and none repeats until all 25 have come up. Reset Event starts them over.',
     ],
-    warning: 'The points were made up for this game. They aren’t from a real survey.',
     sections: [{ name: 'Questions', code: 'S', items: SURVEY_QUESTIONS.map((q) => ({
       ask: q.question, board: q.answers.map((a) => ({ text: a.text, points: a.points, also: a.synonyms })),
       text: [q.question, ...q.answers.flatMap((a) => [a.text, ...a.synonyms])].join(' '),

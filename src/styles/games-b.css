@@ -109,7 +109,6 @@ button.gb-slot:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,
   border:2.5px solid rgba(255,243,223,.35);background:rgba(43,35,88,.7);color:var(--snow);
   font-weight:800;font-size:1.15rem;transition:border-color .15s,background .15s}
 .gb-turn-btn.on{border-color:var(--gold);background:rgba(255,201,74,.28);box-shadow:0 0 18px rgba(255,201,74,.4)}
-.gb-curated{font-size:.82rem;color:var(--ice);letter-spacing:.08em;text-align:center;opacity:.85}
 
 /* ---------- Game 6: Trivia Showdown — North Pole Quiz Club ---------- */
 .gb-trivia{background:

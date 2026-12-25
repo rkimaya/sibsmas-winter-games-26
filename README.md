@@ -69,7 +69,7 @@ snow globe, games, winner screen, Hall of Fame.
 | `logo.ts` | Zoomed-in logos and taglines |
 | `spelling.ts` | Spelling words by difficulty, with definitions |
 | `prices.ts` | Guess-the-Price products and prices, cheapest third in round 1, dearest in round 3 |
-| `survey.ts` | Survey Says questions/answers — points are curated game points, not real survey data |
+| `survey.ts` | Survey Says questions/answers — questions and points from the host's list |
 | `trivia.ts` | General + Christmas trivia, four choices each |
 
 All content is plain typed arrays with comments — edit, add, or remove
